@@ -37,6 +37,7 @@ class AssistanceRequestItem(BaseModel):
     student_user_id: UUID
     tutor_user_id: UUID | None
     lesson_id: UUID | None
+    thread_id: UUID | None
     topic: str
     message: str
     preferred_at: datetime | None

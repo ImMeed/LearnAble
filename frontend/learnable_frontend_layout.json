@@ -1,0 +1,768 @@
+{
+  "project": "LearnAble",
+  "description": "Inclusive adaptive learning platform for students with dyslexia and ADHD. Multi-role system: Student, Teacher, Psychologist, Parent.",
+  "tech_stack": {
+  "framework": "React 18 + Vite + TypeScript",
+
+  "routing": {
+    "library": "react-router v7",
+    "pattern": "createBrowserRouter with nested layouts",
+    "auth_guard": "ProtectedRoute wrapper component per role",
+    "roles": ["student", "teacher", "psychologist", "parent"],
+    "lazy_loading": true
+  },
+
+  "styling": {
+    "library": "Tailwind CSS v4",
+    "plugin": "@tailwindcss/vite (Vite-native, no PostCSS needed)",
+    "tokens": "CSS variables in index.css (:root, .dark, .sepia, .dyslexia-mode)",
+    "utilities": ["clsx", "tailwind-merge", "class-variance-authority"]
+  },
+
+  "component_library": {
+    "primary": "shadcn/ui (copy-into-project, Tailwind-native)",
+    "primitives": "Radix UI (underlies shadcn — no separate install needed)",
+    "icons": "lucide-react",
+    "note": "Remove MUI Icons — redundant with lucide-react in this stack"
+  },
+
+  "backend_integration": {
+    "api_layer": "TanStack Query v5 (@tanstack/react-query)",
+    "http_client": "fetch (native) or axios",
+    "backend": "FastAPI (Python)",
+    "database": "PostgreSQL",
+    "auth": "JWT via httpOnly cookie — issued by FastAPI, checked in ProtectedRoute"
+  },
+
+  "forms": "react-hook-form v7 + zod (schema validation)",
+
+  "charts": "recharts v2",
+
+  "notifications": "sonner v2",
+
+  "animation": {
+    "library": "motion v12 (Framer Motion)",
+    "usage": "Subtle transitions only — badge popups, focus mode entrance, card hover"
+  },
+
+  "theme_management": {
+    "note": "Drop next-themes — your theme is fully controlled by AccessibilityContext + CSS class toggling on <html>. No extra library needed.",
+    "mechanism": "AccessibilityContext sets .dark / .sepia / .dyslexia-mode on document.documentElement"
+  },
+
+  "confetti": "canvas-confetti v1.9.4 (badge earn / level up events)"
+},
+  "routes": {
+    "/": "LandingPage",
+    "/onboarding": "StudentOnboarding",
+    "/student/dashboard": "StudentDashboard",
+    "/student/lesson/:id": "LessonPage",
+    "/teacher/dashboard": "TeacherDashboard",
+    "/psychologist/dashboard": "PsychologistDashboard",
+    "/parent/dashboard": "ParentDashboard"
+  },
+  "global_context": {
+    "name": "AccessibilityContext",
+    "provider": "AccessibilityProvider (wraps entire app)",
+    "persisted_to": "localStorage key: 'learnable_accessibility_settings'",
+    "state_shape": {
+      "dyslexia_mode": {
+        "dyslexiaMode": "boolean — toggles .dyslexia-mode class on <html>",
+        "fontFamily": "string — 'Lexend' | 'Inter' | 'OpenDyslexic'",
+        "fontSize": "number — px (range 12–24, default 16)",
+        "letterSpacing": "number — px (default 0; dyslexia default 0.12em)",
+        "lineSpacing": "number — (default 1.6; dyslexia default 1.8)",
+        "textAlignment": "string — 'left' | 'center' | 'justify'",
+        "highlightLine": "boolean",
+        "wordHighlighting": "boolean"
+      },
+      "focus_mode": {
+        "focusMode": "boolean — shows focus banner, hides distractions",
+        "distractionFreeUI": "boolean",
+        "contentChunking": "boolean",
+        "autoScrollLock": "boolean",
+        "focusReminders": "boolean (default true)"
+      },
+      "theme": {
+        "readingMode": "string — 'light' | 'dark' | 'sepia'",
+        "contrastLevel": "string — 'normal' | 'high'"
+      },
+      "zoom_and_view": {
+        "zoomLevel": "number — % (default 100)",
+        "contentWidth": "string — 'narrow' | 'medium' | 'wide'",
+        "readingColumnMode": "boolean",
+        "fullscreenMode": "boolean"
+      },
+      "pomodoro_timer": {
+        "workDuration": "number — minutes (default 25)",
+        "breakDuration": "number — minutes (default 5)",
+        "longBreakDuration": "number — minutes (default 15)",
+        "soundAlerts": "boolean (default true)",
+        "autoStartNextSession": "boolean (default false)"
+      },
+      "gamification": {
+        "xpSystem": "boolean (default true)",
+        "badges": "boolean (default true)",
+        "streakTracking": "boolean (default true)",
+        "progressFeedback": "boolean (default true)"
+      },
+      "notifications": {
+        "breakAlerts": "boolean (default true)",
+        "teacherMessages": "boolean (default true)",
+        "psychologistAlerts": "boolean (default true)"
+      }
+    },
+    "exposed_setters": [
+      "updateSettings(Partial<AccessibilitySettings>)",
+      "resetToDefaults()",
+      "setDyslexiaMode(boolean)",
+      "setFocusMode(boolean)",
+      "setReadingMode('light'|'dark'|'sepia')",
+      "setFontSize(number)"
+    ],
+    "dom_side_effects": [
+      "Adds/removes .dark class on <html>",
+      "Adds/removes .sepia class on <html>",
+      "Adds/removes .high-contrast class on <html>",
+      "Adds/removes .dyslexia-mode class on <html>",
+      "Sets CSS variables: --font-family, --font-size, --letter-spacing, --line-height, --zoom-level"
+    ]
+  },
+  "pages": {
+    "LandingPage": {
+      "route": "/",
+      "layout": "Single-page scroll, no sidebar",
+      "sections": [
+        {
+          "name": "Hero",
+          "headline": "Learn differently. Succeed confidently.",
+          "subheadline": "Platform description with dyslexia/ADHD focus",
+          "cta_buttons": ["Get Started (→ /onboarding)", "Learn More (scroll)"],
+          "visual": "Illustration or abstract graphic"
+        },
+        {
+          "name": "How It Works",
+          "layout": "4-column icon flow",
+          "items": ["Student", "Teacher", "Psychologist", "Parent"],
+          "description": "Shows the system actor flow with arrows"
+        },
+        {
+          "name": "Key Features",
+          "layout": "Feature cards grid (2×2 or 2×3)",
+          "features": [
+            "AI Assistant",
+            "Voice Reader",
+            "Gamification",
+            "Focus Mode",
+            "Dyslexia Reading Mode",
+            "Multi-role Collaboration"
+          ]
+        },
+        {
+          "name": "Benefits",
+          "layout": "3-column cards or horizontal list",
+          "items": ["Confidence", "Early Support", "Inclusive Learning"]
+        },
+        {
+          "name": "Role Selector / CTA",
+          "description": "Buttons or cards to choose role and navigate to dashboard",
+          "options": ["I'm a Student", "I'm a Teacher", "I'm a Psychologist", "I'm a Parent"]
+        }
+      ]
+    },
+    "StudentOnboarding": {
+      "route": "/onboarding",
+      "layout": "Full-screen centered card with step progress indicator",
+      "total_steps": 4,
+      "design_notes": "Friendly, non-intimidating, large text, calm colors",
+      "progress_ui": "Step dots or numbered progress bar at top",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Welcome to LearnAble!",
+          "description": "We are excited to help you learn in the way that works best for you.",
+          "question": "What is your name?",
+          "input_type": "text"
+        },
+        {
+          "step": 2,
+          "title": "Reading Preference",
+          "description": "Let us customize your reading experience.",
+          "question": "How do you prefer to read?",
+          "input_type": "choice",
+          "options": [
+            "I prefer larger text",
+            "I prefer more spacing",
+            "I like reading with audio",
+            "All of the above"
+          ]
+        },
+        {
+          "step": 3,
+          "title": "Focus Habits",
+          "description": "Understanding your focus helps us create better learning sessions.",
+          "question": "Which describes you best?",
+          "input_type": "choice",
+          "options": [
+            "I focus better with short sessions",
+            "I get distracted easily",
+            "I like taking frequent breaks",
+            "All of these"
+          ]
+        },
+        {
+          "step": 4,
+          "title": "Learning Style",
+          "description": "Everyone learns differently.",
+          "question": "How do you learn best?",
+          "input_type": "choice",
+          "options": [
+            "Visual (pictures, diagrams)",
+            "Audio (listening)",
+            "Interactive (doing)",
+            "Mix of everything"
+          ]
+        }
+      ],
+      "navigation_buttons": ["Back", "Next / Finish"],
+      "completion": "Redirects to /student/dashboard"
+    },
+    "StudentDashboard": {
+      "route": "/student/dashboard",
+      "layout": "Sticky header + main content (lg:grid-cols-3)",
+      "header": {
+        "left": {
+          "logo": "Brain icon (lucide) + 'LearnAble' h1"
+        },
+        "right": {
+          "components": ["AccessibilityToolbar", "LogOut icon link → /"]
+        },
+        "below_logo_row": {
+          "visible_when": "xpSystem === true",
+          "items": [
+            "Trophy icon + Level {userLevel}",
+            "Flame icon + {streak} Day Streak",
+            "ProgressBar (current XP / next level XP, color: accent)"
+          ]
+        }
+      },
+      "focus_mode_banner": {
+        "visible_when": "focusMode === true",
+        "layout": "Full-width alert bar below header",
+        "content": "Target icon + 'Focus Mode Active' + description + 'Exit Focus Mode' button",
+        "style": "bg-primary/10, border-l-4 border-primary"
+      },
+      "main_grid": {
+        "left_column": {
+          "span": "lg:col-span-2",
+          "sections": [
+            {
+              "name": "Continue Learning",
+              "header_row": {
+                "left": "h2: 'Continue Learning'",
+                "right": "Button 'Enable Focus Mode' (hidden when focusMode active)"
+              },
+              "content": "List of lesson cards (space-y-4)",
+              "lesson_card": {
+                "component": "Link (→ /student/lesson/:id)",
+                "style": "p-6, bg-card, border, rounded-xl, hover:shadow-lg",
+                "fields": [
+                  "Subject label (text-primary, text-sm)",
+                  "Lesson title (h3, text-xl)",
+                  "BookOpen icon (muted-foreground)",
+                  "ProgressBar (current/100, color: secondary)"
+                ],
+                "mock_data": [
+                  "Introduction to Algebra — Math — 75%",
+                  "World War II History — History — 40%",
+                  "Ecosystem Basics — Science — 90%"
+                ]
+              }
+            },
+            {
+              "name": "Badges",
+              "visible_when": "badges === true",
+              "layout": "Badge grid (2×2 or 4-column row)",
+              "badge_item": {
+                "fields": ["emoji icon", "badge name", "earned: boolean (opacity change)"],
+                "mock_data": [
+                  "🔥 7-Day Streak (earned)",
+                  "⚡ Fast Learner (earned)",
+                  "🎯 Focus Master (locked)",
+                  "🧙 Math Wizard (locked)"
+                ]
+              }
+            }
+          ]
+        },
+        "right_column": {
+          "span": "lg:col-span-1",
+          "components": [
+            {
+              "name": "FocusTimer",
+              "description": "Pomodoro countdown timer widget",
+              "features": [
+                "Circular or bar countdown display",
+                "Work / Break / Long Break modes",
+                "Start, Pause, Reset controls",
+                "Reads workDuration/breakDuration from AccessibilityContext"
+              ]
+            },
+            {
+              "name": "ADHDToDoList",
+              "description": "Simple, distraction-free task list",
+              "visible_when": "showTodoList === true (toggled via ListTodo icon button in header area)",
+              "features": [
+                "Add task input",
+                "Check-off tasks",
+                "Priority tagging (optional)",
+                "Minimal design, large touch targets"
+              ]
+            },
+            {
+              "name": "AI Chat Assistant",
+              "trigger": "MessageSquare icon button → setShowAIChat(true)",
+              "layout": "Panel or modal, chat bubble UI",
+              "features": [
+                "Message history list (user + ai roles)",
+                "Text input + send button",
+                "Quick action buttons: 'Summarize', 'Explain step-by-step'",
+                "Mock AI response on send"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "LessonPage": {
+      "route": "/student/lesson/:id",
+      "layout": "Split layout — content area (left) + lesson navigation sidebar (right)",
+      "header": {
+        "back_link": "← Back to Dashboard",
+        "title": "Lesson title",
+        "components": ["AccessibilityToolbar"]
+      },
+      "content_area": {
+        "features": [
+          {
+            "name": "Dyslexia Smart Reading Mode",
+            "controlled_by": "dyslexiaMode context",
+            "effects": ["Accessible font", "Increased letter/word spacing", "High contrast", "Simplified layout"]
+          },
+          {
+            "name": "Voice Reader",
+            "ui": "Play/Pause button + text highlighting as audio plays",
+            "library": "Web Speech API or similar"
+          },
+          {
+            "name": "Text Content",
+            "style": "Large readable text, minimal columns, highlight support"
+          },
+          {
+            "name": "AI Study Assistant",
+            "ui": "Chat panel (same as dashboard AI chat)",
+            "quick_actions": ["Summarize", "Explain step-by-step"]
+          },
+          {
+            "name": "Flashcards & Quizzes",
+            "style": "Interactive, visual, card-flip or multiple choice"
+          }
+        ]
+      },
+      "lesson_sidebar": {
+        "items": [
+          "Lesson sections/chapters list",
+          "Current section highlight",
+          "'Mark as Complete' button (CTA, secondary color)"
+        ]
+      }
+    },
+    "TeacherDashboard": {
+      "route": "/teacher/dashboard",
+      "layout": "Header + main content grid",
+      "header": {
+        "left": "LearnAble logo",
+        "right": "Teacher name + logout"
+      },
+      "main_sections": [
+        {
+          "name": "Student List",
+          "layout": "Table or card list",
+          "columns": ["Student Name", "Progress %", "Engagement Score", "Alert status"],
+          "alert_types": ["Struggling (red badge)", "Needs attention (yellow)", "On track (green)"],
+          "action": "Click row → view student detail"
+        },
+        {
+          "name": "Notifications Panel",
+          "items": [
+            "'Student requested help' alert cards",
+            "Emotional indicator context (confused / stressed icons during calls)"
+          ]
+        },
+        {
+          "name": "Tools",
+          "items": [
+            "Upload Lessons button",
+            "Monitor Activity (real-time status indicators)",
+            "View Student Feedback",
+            "Schedule Session (video call) button"
+          ]
+        }
+      ]
+    },
+    "PsychologistDashboard": {
+      "route": "/psychologist/dashboard",
+      "layout": "Header + data-focused grid. Calm, minimal UI.",
+      "main_sections": [
+        {
+          "name": "Student Screening Results",
+          "layout": "Cards or expandable rows",
+          "fields": ["Student name", "Screening date", "Result summary", "Risk level badge"]
+        },
+        {
+          "name": "Learning Patterns & Attention Indicators",
+          "layout": "Charts panel",
+          "charts": [
+            "Mood / attention trend line chart (recharts)",
+            "Behavior insights bar chart"
+          ]
+        },
+        {
+          "name": "Alerts Panel",
+          "items": ["Potential difficulty alerts list", "Alert severity badges"]
+        },
+        {
+          "name": "Notes & Recommendations",
+          "ui": "Editable text area per student"
+        },
+        {
+          "name": "Actions",
+          "items": ["Send validated alert to parents button (primary CTA)"]
+        }
+      ]
+    },
+    "ParentDashboard": {
+      "route": "/parent/dashboard",
+      "layout": "Simple, non-technical layout. No data overload.",
+      "design_notes": "Focus on clarity and reassurance. Large friendly text.",
+      "main_sections": [
+        {
+          "name": "Child Progress Overview",
+          "ui": "Big circular progress ring or simple stat cards",
+          "fields": ["Overall progress %", "Current lesson", "Streak days", "Recent activity"]
+        },
+        {
+          "name": "Alerts from Psychologist",
+          "ui": "Simple alert cards (non-alarming tone)",
+          "fields": ["Alert message", "Date", "Recommended action"]
+        },
+        {
+          "name": "Recommendations",
+          "ui": "Short bullet list or tip cards",
+          "examples": ["Encourage 10 min reading tonight", "Schedule a check-in this week"]
+        }
+      ]
+    }
+  },
+  "components": {
+    "AccessibilityToolbar": {
+      "location": "Rendered inside every page header (sticky top-0)",
+      "layout": "Horizontal pill row — flex items-center gap-2, p-2, bg-card, rounded-lg, border",
+      "controls": [
+        {
+          "icon": "BookOpen",
+          "action": "setDyslexiaMode(!dyslexiaMode)",
+          "active_style": "bg-primary text-primary-foreground",
+          "tooltip": "Toggle Dyslexia-Friendly Mode"
+        },
+        { "type": "divider", "style": "w-px h-6 bg-border" },
+        {
+          "icon": "Sun",
+          "action": "setReadingMode('light')",
+          "tooltip": "Light Mode"
+        },
+        {
+          "icon": "Moon",
+          "action": "setReadingMode('dark')",
+          "tooltip": "Dark Mode"
+        },
+        {
+          "icon": "Type",
+          "action": "setReadingMode('sepia')",
+          "tooltip": "Sepia Mode"
+        },
+        { "type": "divider", "style": "w-px h-6 bg-border" },
+        {
+          "icon": "ZoomOut",
+          "action": "setFontSize(Math.max(12, fontSize - 2))",
+          "tooltip": "Decrease Font Size"
+        },
+        {
+          "type": "label",
+          "content": "{fontSize}px",
+          "style": "text-sm px-2"
+        },
+        {
+          "icon": "ZoomIn",
+          "action": "setFontSize(Math.min(24, fontSize + 2))",
+          "tooltip": "Increase Font Size"
+        },
+        { "type": "divider", "style": "w-px h-6 bg-border" },
+        {
+          "icon": "Settings",
+          "action": "setShowSettings(true)",
+          "tooltip": "More Settings"
+        }
+      ],
+      "renders_child": "SettingsPanel (isOpen controlled by local state)"
+    },
+    "ProgressBar": {
+      "props": ["current: number", "max: number", "label: string", "color: 'primary' | 'secondary' | 'accent'"],
+      "layout": "Label row (label + percentage) + bar track + fill",
+      "style": "rounded-full fill, smooth transition"
+    },
+    "FocusTimer": {
+      "type": "Pomodoro timer",
+      "states": ["work", "short_break", "long_break"],
+      "ui": [
+        "Mode label (Work / Break)",
+        "Countdown display (MM:SS)",
+        "Circular progress ring or linear bar",
+        "Controls: Start, Pause, Reset",
+        "Mode switcher tabs"
+      ],
+      "config_source": "workDuration, breakDuration, longBreakDuration from AccessibilityContext",
+      "sound": "soundAlerts from context"
+    },
+    "ADHDToDoList": {
+      "features": [
+        "Add task (text input + Enter or + button)",
+        "Check off tasks (strikethrough on complete)",
+        "Delete tasks",
+        "Priority levels (optional color badges)",
+        "Large touch targets (ADHD-friendly)",
+        "Minimal clutter — no nested lists"
+      ],
+      "style": "Card container, clean item rows, checkbox left, text center, delete right"
+    },
+    "SettingsPanel": {
+      "trigger": "Settings icon in AccessibilityToolbar",
+      "type": "Drawer or Dialog (full settings)",
+      "sections": [
+        {
+          "name": "Dyslexia & Reading",
+          "controls": [
+            "Font Family selector (Lexend / Inter / OpenDyslexic)",
+            "Font Size slider (12–24px)",
+            "Letter Spacing slider",
+            "Line Spacing slider",
+            "Text Alignment toggle (left / center / justify)",
+            "Line Highlight toggle",
+            "Word Highlighting toggle"
+          ]
+        },
+        {
+          "name": "Focus & ADHD",
+          "controls": [
+            "Focus Mode toggle",
+            "Distraction-Free UI toggle",
+            "Content Chunking toggle",
+            "Auto Scroll Lock toggle",
+            "Focus Reminders toggle"
+          ]
+        },
+        {
+          "name": "Theme & Display",
+          "controls": [
+            "Reading Mode (Light / Dark / Sepia)",
+            "Contrast Level (Normal / High)",
+            "Zoom Level slider",
+            "Content Width (Narrow / Medium / Wide)",
+            "Reading Column Mode toggle",
+            "Fullscreen Mode toggle"
+          ]
+        },
+        {
+          "name": "Pomodoro Timer",
+          "controls": [
+            "Work Duration input (minutes)",
+            "Break Duration input",
+            "Long Break Duration input",
+            "Sound Alerts toggle",
+            "Auto-Start Next Session toggle"
+          ]
+        },
+        {
+          "name": "Gamification",
+          "controls": [
+            "XP System toggle",
+            "Badges toggle",
+            "Streak Tracking toggle",
+            "Progress Feedback toggle"
+          ]
+        },
+        {
+          "name": "Notifications",
+          "controls": [
+            "Break Alerts toggle",
+            "Teacher Messages toggle",
+            "Psychologist Alerts toggle"
+          ]
+        }
+      ],
+      "footer": ["Reset to Defaults button", "Save / Close button"]
+    }
+  },
+  "theme_system": {
+    "css_file": "src/styles/theme.css",
+    "modes": {
+      "light": {
+        "class": ":root (default)",
+        "--background": "#FAFAF5",
+        "--foreground": "#2E2E2E",
+        "--card": "#F7F7F2",
+        "--primary": "#4A90E2",
+        "--primary-foreground": "#FFFFFF",
+        "--secondary": "#6FCF97",
+        "--secondary-foreground": "#2E2E2E",
+        "--accent": "#9B8AFB",
+        "--accent-foreground": "#FFFFFF",
+        "--muted": "#E8E8E0",
+        "--muted-foreground": "#6B6B6B",
+        "--destructive": "#E57373",
+        "--highlight": "#FFF3B0",
+        "--success": "#6FCF97",
+        "--warning": "#FFD93D",
+        "--border": "rgba(0,0,0,0.1)",
+        "--input-background": "#FFFFFF",
+        "--switch-background": "#D0D0C8",
+        "--radius": "0.75rem",
+        "--sidebar": "#F7F7F2",
+        "--sidebar-primary": "#4A90E2",
+        "--sidebar-border": "rgba(0,0,0,0.08)"
+      },
+      "dark": {
+        "class": ".dark",
+        "--background": "#1E2A3A",
+        "--foreground": "#E8E8E0",
+        "--card": "#2A3A4A",
+        "--primary": "#5BA3F5",
+        "--secondary": "#7DD9A8",
+        "--accent": "#AC9BFF",
+        "--muted": "#3A4A5A",
+        "--muted-foreground": "#B0B0A8",
+        "--highlight": "#6B5B00",
+        "--sidebar": "#2A3A4A",
+        "--sidebar-primary": "#5BA3F5"
+      },
+      "sepia": {
+        "class": ".sepia",
+        "--background": "#F4ECD8",
+        "--foreground": "#3A2E1E",
+        "--card": "#F9F2E3",
+        "--primary": "#8B7355",
+        "--secondary": "#9CAF88",
+        "--accent": "#B8A8D8",
+        "--muted": "#E8DFC8",
+        "--muted-foreground": "#6B5D4D"
+      }
+    },
+    "dyslexia_mode_class": {
+      "class": ".dyslexia-mode",
+      "letter-spacing": "0.12em",
+      "word-spacing": "0.16em",
+      "line-height": "1.8"
+    },
+    "typography": {
+      "base_font_size": "16px (controlled by --font-size CSS var)",
+      "font_families": ["Lexend (default)", "Inter", "OpenDyslexic"],
+      "heading_weights": "500 (medium)",
+      "body_weight": "400 (normal)",
+      "line_height": "1.5 (base), 1.6 (context default), 1.8 (dyslexia mode)",
+      "scale": {
+        "h1": "text-2xl + weight-medium + line-height 1.5",
+        "h2": "text-xl + weight-medium + line-height 1.5",
+        "h3": "text-lg + weight-medium + line-height 1.5",
+        "h4": "text-base + weight-medium + line-height 1.5",
+        "body": "text-base + weight-normal + line-height 1.5",
+        "label": "text-base + weight-medium + line-height 1.5",
+        "button": "text-base + weight-medium + line-height 1.5",
+        "small": "text-sm"
+      }
+    },
+    "spacing": {
+      "base": "4px",
+      "scale": {
+        "1": "4px",
+        "2": "8px",
+        "3": "12px",
+        "4": "16px",
+        "6": "24px",
+        "8": "32px",
+        "12": "48px",
+        "16": "64px"
+      },
+      "container": "mx-auto px-4",
+      "card_padding": "p-6",
+      "section_gap": "gap-8 / space-y-8"
+    },
+    "border_radius": {
+      "--radius": "0.75rem (cards, modals)",
+      "sm": "0.375rem (inputs, badges)",
+      "md": "0.5rem",
+      "lg": "0.75rem",
+      "xl": "1rem"
+    },
+    "shadows": {
+      "card_hover": "hover:shadow-lg",
+      "header": "sticky top-0 with border-b"
+    }
+  },
+  "accessibility_design_rules": {
+    "wcag": "WCAG 2.1 AA minimum contrast enforced",
+    "no_pure_white": true,
+    "no_pure_black": true,
+    "color_not_sole_meaning": "Always combine color with icon or text label",
+    "focus_indicators": "outline-ring/50 applied globally",
+    "font_min_size": "12px (toolbar control min)",
+    "touch_targets": "Minimum 40px (ADHD-friendly)",
+    "reading_modes": 3,
+    "dyslexia_font_toggle": true,
+    "cognitive_load": "Minimal — one section at a time in focus mode"
+  },
+  "gamification": {
+    "xp_system": {
+      "mock_user_xp": 2450,
+      "mock_user_level": 12,
+      "next_level_xp": 3000,
+      "display": "ProgressBar in header (color: accent)"
+    },
+    "streak": {
+      "mock_streak": 7,
+      "icon": "Flame (lucide)",
+      "display": "'{streak} Day Streak' text in header"
+    },
+    "badges": {
+      "grid_layout": true,
+      "earned_vs_locked": "opacity change on locked badges",
+      "mock_badges": [
+        { "name": "7-Day Streak", "icon": "🔥", "earned": true },
+        { "name": "Fast Learner", "icon": "⚡", "earned": true },
+        { "name": "Focus Master", "icon": "🎯", "earned": false },
+        { "name": "Math Wizard", "icon": "🧙", "earned": false }
+      ]
+    },
+    "confetti": "canvas-confetti on badge earn / level up"
+  },
+  "mock_data": {
+    "lessons": [
+      { "id": 1, "title": "Introduction to Algebra", "subject": "Math", "progress": 75 },
+      { "id": 2, "title": "World War II History", "subject": "History", "progress": 40 },
+      { "id": 3, "title": "Ecosystem Basics", "subject": "Science", "progress": 90 }
+    ],
+    "onboarding_steps": 4,
+    "user_level": 12,
+    "user_xp": 2450,
+    "streak_days": 7
+  }
+}

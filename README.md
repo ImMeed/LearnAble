@@ -2,6 +2,14 @@
 
 Arabic-first learning platform for neurodivergent learners.
 
+Quick start for reviewers: see `docs/QUICK_START.md`.
+
+Migration status and verification: `docs/MIGRATIONS_STATUS.md`.
+
+Cleanup and rollback checkpoint details: `docs/REPO_CLEANUP_CHECKLIST.md`.
+
+Recommended clean repository structure: `docs/NEW_REPO_STRUCTURE.md`.
+
 ## Stack
 
 - Frontend: React + Vite + TypeScript
@@ -153,51 +161,65 @@ docker compose up -d
 
 ```bash
 cd backend
-cp ../.env.example .env
+cp .env.example .env
 ```
 
 PowerShell equivalent:
 
 ```powershell
 Set-Location backend
-Copy-Item ..\.env.example .env
+Copy-Item .env.example .env
 ```
 
 3. Install backend dependencies:
 
 ```bash
 cd backend
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 4. Apply migrations to latest head:
 
 ```bash
 cd backend
-alembic upgrade head ( $env:PYTHONPATH="."; alembic upgrade head))
+python -m alembic upgrade head
 ```
 
 5. Verify migration state (optional but recommended):
 
 ```bash
 cd backend
-alembic current
-alembic heads
+python -m alembic current
+python -m alembic heads
 ```
 
-6. Run backend:
+6. Run backend tests:
+
+```bash
+cd backend
+python -m pytest
+```
+
+7. Run backend:
 
 ```bash
 cd backend
 uvicorn app.main:app --reload
 ```
 
-7. Run frontend:
+8. Run frontend:
 
 ```bash
 cd frontend
 npm install
 npm run dev
+```
+
+9. Validate frontend build:
+
+```bash
+cd frontend
+npm run build
 ```
 
 Notes:

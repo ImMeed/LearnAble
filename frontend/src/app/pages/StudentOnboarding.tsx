@@ -7,7 +7,7 @@ import { AccessibilityToolbar } from "../components/AccessibilityToolbar";
 import { CompactLanguageSwitcher } from "../components/CompactLanguageSwitcher";
 import { PublicHeader } from "../components/PublicHeader";
 import { actionClass, cx, inputClass, pageShellClass, sectionFrameClass, surfaceClass } from "../components/uiStyles";
-import { getSession } from "../../state/auth";
+import { getSession, setSession } from "../../state/auth";
 
 const ONBOARDING_NAME_KEY = "learnable_onboarding_name";
 const ONBOARDING_ANSWERS_KEY = "learnable_onboarding_answers";
@@ -42,47 +42,74 @@ type OnboardingStep = {
   titleKey: string;
   descriptionKey: string;
   promptKey: string;
-  choices?: string[];
+  isNameStep?: boolean;
 };
+
+type ScreeningAnswer = "definitely_agree" | "slightly_agree" | "slightly_disagree" | "definitely_disagree";
+
+const SCREENING_OPTIONS: ScreeningAnswer[] = [
+  "definitely_agree",
+  "slightly_agree",
+  "slightly_disagree",
+  "definitely_disagree",
+];
 
 const STEPS: OnboardingStep[] = [
   {
     titleKey: "onboarding.step1Title",
     descriptionKey: "onboarding.step1Description",
     promptKey: "onboarding.step1Prompt",
+    isNameStep: true,
   },
   {
     titleKey: "onboarding.step2Title",
     descriptionKey: "onboarding.step2Description",
     promptKey: "onboarding.step2Prompt",
-    choices: [
-      "onboarding.step2Choice1",
-      "onboarding.step2Choice2",
-      "onboarding.step2Choice3",
-      "onboarding.step2Choice4",
-    ],
   },
   {
     titleKey: "onboarding.step3Title",
     descriptionKey: "onboarding.step3Description",
     promptKey: "onboarding.step3Prompt",
-    choices: [
-      "onboarding.step3Choice1",
-      "onboarding.step3Choice2",
-      "onboarding.step3Choice3",
-      "onboarding.step3Choice4",
-    ],
   },
   {
     titleKey: "onboarding.step4Title",
     descriptionKey: "onboarding.step4Description",
     promptKey: "onboarding.step4Prompt",
-    choices: [
-      "onboarding.step4Choice1",
-      "onboarding.step4Choice2",
-      "onboarding.step4Choice3",
-      "onboarding.step4Choice4",
-    ],
+  },
+  {
+    titleKey: "onboarding.step5Title",
+    descriptionKey: "onboarding.step5Description",
+    promptKey: "onboarding.step5Prompt",
+  },
+  {
+    titleKey: "onboarding.step6Title",
+    descriptionKey: "onboarding.step6Description",
+    promptKey: "onboarding.step6Prompt",
+  },
+  {
+    titleKey: "onboarding.step7Title",
+    descriptionKey: "onboarding.step7Description",
+    promptKey: "onboarding.step7Prompt",
+  },
+  {
+    titleKey: "onboarding.step8Title",
+    descriptionKey: "onboarding.step8Description",
+    promptKey: "onboarding.step8Prompt",
+  },
+  {
+    titleKey: "onboarding.step9Title",
+    descriptionKey: "onboarding.step9Description",
+    promptKey: "onboarding.step9Prompt",
+  },
+  {
+    titleKey: "onboarding.step10Title",
+    descriptionKey: "onboarding.step10Description",
+    promptKey: "onboarding.step10Prompt",
+  },
+  {
+    titleKey: "onboarding.step11Title",
+    descriptionKey: "onboarding.step11Description",
+    promptKey: "onboarding.step11Prompt",
   },
 ];
 
@@ -101,17 +128,34 @@ export function StudentOnboardingPageV2() {
 
   const current = STEPS[step];
   const session = getSession();
-  const translatedChoiceForStep = (targetStep: number, index: number): string => {
-    const key = STEPS[targetStep]?.choices?.[index];
-    return key ? t(key) : "";
+  const optionLabel = (option: ScreeningAnswer): string => t(`onboarding.option.${option}`);
+
+  const answerToScore = (answer: string | undefined): number => {
+    // Lower scores indicate higher support need for symptom-heavy responses.
+    switch (answer as ScreeningAnswer) {
+      case "definitely_agree":
+        return 25;
+      case "slightly_agree":
+        return 45;
+      case "slightly_disagree":
+        return 70;
+      case "definitely_disagree":
+        return 90;
+      default:
+        return 55;
+    }
+  };
+
+  const averageForQuestions = (questionIndexes: number[]): number => {
+    const scores = questionIndexes.map((questionIndex) => answerToScore(answers[questionIndex]));
+    const avg = scores.reduce((sum, value) => sum + value, 0) / scores.length;
+    return Math.round(avg);
   };
 
   const screeningFromAnswers = () => {
-    const readingAll = translatedChoiceForStep(1, 3);
-    const focusAll = translatedChoiceForStep(2, 3);
-    const reading = answers[1] === readingAll ? 40 : answers[1] ? 65 : 55;
-    const focus = answers[2] === focusAll ? 45 : answers[2] ? 65 : 55;
-    const memory = answers[3] ? 70 : 55;
+    const focus = averageForQuestions([1, 2, 3, 4]);
+    const memory = averageForQuestions([5, 6, 7]);
+    const reading = averageForQuestions([8, 9, 10]);
     return {
       focus_score: focus,
       reading_score: reading,
@@ -126,10 +170,25 @@ export function StudentOnboardingPageV2() {
     localStorage.removeItem(ONBOARDING_ANSWERS_KEY);
   };
 
+  const markSessionScreeningCompleted = () => {
+    const current = getSession();
+    if (!current || current.role !== "ROLE_STUDENT") {
+      return;
+    }
+    setSession({ ...current, screeningCompleted: true });
+  };
+
   const hasCompleteAnswers =
     typeof answers[1] === "string" && answers[1].length > 0 &&
     typeof answers[2] === "string" && answers[2].length > 0 &&
-    typeof answers[3] === "string" && answers[3].length > 0;
+    typeof answers[3] === "string" && answers[3].length > 0 &&
+    typeof answers[4] === "string" && answers[4].length > 0 &&
+    typeof answers[5] === "string" && answers[5].length > 0 &&
+    typeof answers[6] === "string" && answers[6].length > 0 &&
+    typeof answers[7] === "string" && answers[7].length > 0 &&
+    typeof answers[8] === "string" && answers[8].length > 0 &&
+    typeof answers[9] === "string" && answers[9].length > 0 &&
+    typeof answers[10] === "string" && answers[10].length > 0;
 
   const submitScreening = async () => {
     try {
@@ -143,6 +202,7 @@ export function StudentOnboardingPageV2() {
         },
       );
       clearOnboardingDraft();
+      markSessionScreeningCompleted();
       setStatus(t("onboarding.saved"));
       setStatusTone("success");
       navigate(`${prefix}/student/dashboard`, { replace: true });
@@ -154,6 +214,7 @@ export function StudentOnboardingPageV2() {
         (error as { response?: { status?: number } }).response?.status === 409
       ) {
         clearOnboardingDraft();
+        markSessionScreeningCompleted();
         setStatus(t("onboarding.saved"));
         setStatusTone("success");
         navigate(`${prefix}/student/dashboard`, { replace: true });
@@ -271,7 +332,7 @@ export function StudentOnboardingPageV2() {
             <form className="mt-6 grid gap-5" onSubmit={(event) => void onSubmit(event)}>
               <label>
                 <span className="mb-2 block text-sm font-semibold text-foreground">{t(current.promptKey)}</span>
-                {step === 0 ? (
+                {current.isNameStep ? (
                   <input
                     className={inputClass}
                     type="text"
@@ -281,19 +342,30 @@ export function StudentOnboardingPageV2() {
                     required
                   />
                 ) : (
-                  <select
-                    className={inputClass}
-                    value={answers[step] ?? ""}
-                    onChange={(event) => setAnswers((prev) => ({ ...prev, [step]: event.target.value }))}
-                    required
-                  >
-                    <option value="">{t("common.chooseOne")}</option>
-                    {current.choices?.map((choice) => (
-                      <option value={choice} key={choice}>
-                        {t(choice)}
-                      </option>
-                    ))}
-                  </select>
+                  <fieldset className="grid gap-3">
+                    <legend className="sr-only">{t(current.promptKey)}</legend>
+                    {SCREENING_OPTIONS.map((option) => {
+                      const id = `step-${step}-${option}`;
+                      return (
+                        <label
+                          key={option}
+                          htmlFor={id}
+                          className="flex cursor-pointer items-center gap-3 rounded-[0.9rem] border border-border bg-background px-4 py-3 text-sm text-foreground transition hover:border-primary/60"
+                        >
+                          <input
+                            id={id}
+                            type="radio"
+                            name={`question-${step}`}
+                            value={option}
+                            checked={answers[step] === option}
+                            onChange={(event) => setAnswers((prev) => ({ ...prev, [step]: event.target.value as ScreeningAnswer }))}
+                            required
+                          />
+                          <span>{optionLabel(option)}</span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
                 )}
               </label>
 

@@ -206,24 +206,10 @@ export function TeacherDashboardPageV2() {
   }, [requests]);
 
   const classroomAssignableCourses = useMemo<ClassroomAssignableCourse[]>(() => {
-    const liveCourses = teacherCreatedCourses
+    return teacherCreatedCourses
       .filter((course) => course.status === "PUBLISHED")
       .map((course) => ({ id: course.id, title: course.title, isDemo: false }));
-
-    if (liveCourses.length > 0) {
-      return liveCourses;
-    }
-
-    return [
-      { id: "demo-course-1", title: `${t("dashboards.teacher.course1")} (demo)`, isDemo: true },
-      { id: "demo-course-2", title: `${t("dashboards.teacher.course2")} (demo)`, isDemo: true },
-    ];
-  }, [teacherCreatedCourses, t]);
-
-  const selectedAssignableCourse = useMemo(
-    () => classroomAssignableCourses.find((course) => course.id === classroomCourseToAssign) ?? null,
-    [classroomAssignableCourses, classroomCourseToAssign],
-  );
+  }, [teacherCreatedCourses]);
 
   const statusLabel = (supportStatus: "INACTIVE" | "ACTIVE" | "PAUSED") => {
     if (supportStatus === "ACTIVE") return t("readingLab.supportActive");
@@ -1040,17 +1026,18 @@ export function TeacherDashboardPageV2() {
                     <select
                       value={classroomCourseToAssign}
                       onChange={(event) => setClassroomCourseToAssign(event.target.value)}
+                      disabled={publishedCourseCount === 0 || classroomSaving}
                     >
                       <option value="">{t("classroom.teacher.selectCourse")}</option>
                       {classroomAssignableCourses.map((course) => (
-                        <option key={course.id} value={course.id} disabled={course.isDemo}>{course.title}</option>
+                        <option key={course.id} value={course.id}>{course.title}</option>
                       ))}
                     </select>
                     <button
                       type="button"
                       className="secondary"
                       onClick={() => void assignCourseToClassroom()}
-                      disabled={!classroomCourseToAssign || classroomSaving || selectedAssignableCourse?.isDemo}
+                      disabled={!classroomCourseToAssign || classroomSaving || publishedCourseCount === 0}
                     >
                       {t("classroom.teacher.assignCourse")}
                     </button>

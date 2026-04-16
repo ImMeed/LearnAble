@@ -1,44 +1,42 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+
+# Virtual environments
 .venv/
 venv/
-.pytest_cache/
-
-.claude/
+env/
 
 # Node
 node_modules/
 dist/
+frontend/dist/
 
-# Env
+# Build/test artifacts
+*.log
+*.tsbuildinfo
+frontend/test_output.txt
+frontend/test-result.txt
+*.pdf
+
+# Environment files
 .env
+.env.local
+.env.*.local
 
-# VS Code
+# IDE/tooling
 .vscode/
-
-plan.md
-summary.md 
-phase1.md
-phase2.md
-phase3.md
-phase4.md
-phase5.md
-phase6.md
-phase7.md
-phase8.md
-phase9.md
-phase10.md
-.github
-planhumain.md
-learnable_frontend_layout.json
-ui/
-.github/
-first-session/
+.idea/
 .qodo/
 .claude/
-implementation-roadmap.md
-design.md
-attention-score-phases/
-reading-lab-audit.md
-tasks.md
+
+# OS files
+.DS_Store
+Thumbs.db

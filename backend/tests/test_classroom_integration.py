@@ -134,7 +134,10 @@ def test_classroom_join_and_course_gate_flow() -> None:
         my_classrooms = client.get("/classrooms/student/me", headers=student_a_headers)
         assert my_classrooms.status_code == 200
         assert len(my_classrooms.json()["items"]) == 1
-        assert "Classroom Lesson" in my_classrooms.json()["items"][0]["courses"]
+        assert any(
+            course.get("title") == "Classroom Lesson"
+            for course in my_classrooms.json()["items"][0]["courses"]
+        )
 
         leave = client.post(f"/classrooms/student/{classroom_id}/leave", headers=student_a_headers)
         assert leave.status_code == 200

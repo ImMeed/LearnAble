@@ -19,3 +19,5 @@ class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     role: UserRole
+    questionnaire_due_count: int | None = None
+    screening_completed: bool | None = None

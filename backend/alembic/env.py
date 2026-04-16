@@ -20,6 +20,7 @@ from app.db.models import (  # noqa: F401
     forum,
     library,
     links,
+    messages,
     notifications,
     psychologist,
     quiz,
@@ -31,10 +32,6 @@ from app.db.models import (  # noqa: F401
     teacher,
     users,
 )
-import sys
-import os
-
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

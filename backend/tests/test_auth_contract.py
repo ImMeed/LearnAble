@@ -64,3 +64,40 @@ def test_register_blocks_admin_role_self_registration() -> None:
         },
     )
     assert response.status_code == 403
+
+
+def test_student_auth_includes_screening_completion_state() -> None:
+    client = TestClient(app)
+    email = f"student-screening-state-{uuid4().hex}@example.com"
+
+    register_response = client.post(
+        "/auth/register",
+        json={
+            "email": email,
+            "password": "test123456",
+            "role": "ROLE_STUDENT",
+            "student_age_years": 10,
+        },
+    )
+    assert register_response.status_code == 200
+    register_data = register_response.json()
+    assert register_data["screening_completed"] is False
+
+    token = register_data["access_token"]
+    screening_response = client.post(
+        "/study/screening/complete",
+        headers={"Authorization": f"Bearer {token}", "x-lang": "en"},
+        json={"focus_score": 50, "reading_score": 70, "memory_score": 60},
+    )
+    assert screening_response.status_code == 200
+
+    login_response = client.post(
+        "/auth/login",
+        json={
+            "email": email,
+            "password": "test123456",
+        },
+    )
+    assert login_response.status_code == 200
+    login_data = login_response.json()
+    assert login_data["screening_completed"] is True

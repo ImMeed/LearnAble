@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { apiClient } from "../../api/client";
 import { SupportManagementCard, type ReadingLabChildOption, type ReadingLabPlan } from "../components/SupportManagementCard";
 import { READING_LAB_ENABLED } from "../features";
+import { PsychologistQuestionnairesSection } from "./PsychologistQuestionnairesSection";
 import {
   DashboardShell,
   errorMessage,
@@ -36,7 +37,7 @@ type PsychologistReviewListResponse = {
   query: string | null;
 };
 
-const REVIEW_PAGE_SIZE = 20;
+const REVIEW_PAGE_SIZE = 6;
 
 export function PsychologistDashboardPageV2() {
   const { t, i18n } = useTranslation();
@@ -278,6 +279,8 @@ export function PsychologistDashboardPageV2() {
             </div>
             <pre className="json-box checkpoint-block">{reviewData || t("dashboards.psych.noReview")}</pre>
           </section>
+
+          <PsychologistQuestionnairesSection onStatus={setStatus} />
 
           {READING_LAB_ENABLED ? (
             <SupportManagementCard

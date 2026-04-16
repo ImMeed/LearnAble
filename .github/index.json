@@ -1,0 +1,1149 @@
+{
+  "generatedAt": "2026-03-31T17:00:50.511Z",
+  "source": {
+    "agentsDir": "agents",
+    "skillsDir": "skills",
+    "commandsDir": "commands"
+  },
+  "counts": {
+    "agents": 30,
+    "skills": 136,
+    "prompts": 60
+  },
+  "agents": [
+    {
+      "source": "agents/architect.md",
+      "output": ".github/copilot/agents/architect.md",
+      "name": "architect"
+    },
+    {
+      "source": "agents/build-error-resolver.md",
+      "output": ".github/copilot/agents/build-error-resolver.md",
+      "name": "build-error-resolver"
+    },
+    {
+      "source": "agents/chief-of-staff.md",
+      "output": ".github/copilot/agents/chief-of-staff.md",
+      "name": "chief-of-staff"
+    },
+    {
+      "source": "agents/code-reviewer.md",
+      "output": ".github/copilot/agents/code-reviewer.md",
+      "name": "code-reviewer"
+    },
+    {
+      "source": "agents/cpp-build-resolver.md",
+      "output": ".github/copilot/agents/cpp-build-resolver.md",
+      "name": "cpp-build-resolver"
+    },
+    {
+      "source": "agents/cpp-reviewer.md",
+      "output": ".github/copilot/agents/cpp-reviewer.md",
+      "name": "cpp-reviewer"
+    },
+    {
+      "source": "agents/database-reviewer.md",
+      "output": ".github/copilot/agents/database-reviewer.md",
+      "name": "database-reviewer"
+    },
+    {
+      "source": "agents/doc-updater.md",
+      "output": ".github/copilot/agents/doc-updater.md",
+      "name": "doc-updater"
+    },
+    {
+      "source": "agents/docs-lookup.md",
+      "output": ".github/copilot/agents/docs-lookup.md",
+      "name": "docs-lookup"
+    },
+    {
+      "source": "agents/e2e-runner.md",
+      "output": ".github/copilot/agents/e2e-runner.md",
+      "name": "e2e-runner"
+    },
+    {
+      "source": "agents/flutter-reviewer.md",
+      "output": ".github/copilot/agents/flutter-reviewer.md",
+      "name": "flutter-reviewer"
+    },
+    {
+      "source": "agents/go-build-resolver.md",
+      "output": ".github/copilot/agents/go-build-resolver.md",
+      "name": "go-build-resolver"
+    },
+    {
+      "source": "agents/go-reviewer.md",
+      "output": ".github/copilot/agents/go-reviewer.md",
+      "name": "go-reviewer"
+    },
+    {
+      "source": "agents/harness-optimizer.md",
+      "output": ".github/copilot/agents/harness-optimizer.md",
+      "name": "harness-optimizer"
+    },
+    {
+      "source": "agents/healthcare-reviewer.md",
+      "output": ".github/copilot/agents/healthcare-reviewer.md",
+      "name": "healthcare-reviewer"
+    },
+    {
+      "source": "agents/java-build-resolver.md",
+      "output": ".github/copilot/agents/java-build-resolver.md",
+      "name": "java-build-resolver"
+    },
+    {
+      "source": "agents/java-reviewer.md",
+      "output": ".github/copilot/agents/java-reviewer.md",
+      "name": "java-reviewer"
+    },
+    {
+      "source": "agents/kotlin-build-resolver.md",
+      "output": ".github/copilot/agents/kotlin-build-resolver.md",
+      "name": "kotlin-build-resolver"
+    },
+    {
+      "source": "agents/kotlin-reviewer.md",
+      "output": ".github/copilot/agents/kotlin-reviewer.md",
+      "name": "kotlin-reviewer"
+    },
+    {
+      "source": "agents/loop-operator.md",
+      "output": ".github/copilot/agents/loop-operator.md",
+      "name": "loop-operator"
+    },
+    {
+      "source": "agents/performance-optimizer.md",
+      "output": ".github/copilot/agents/performance-optimizer.md",
+      "name": "performance-optimizer"
+    },
+    {
+      "source": "agents/planner.md",
+      "output": ".github/copilot/agents/planner.md",
+      "name": "planner"
+    },
+    {
+      "source": "agents/python-reviewer.md",
+      "output": ".github/copilot/agents/python-reviewer.md",
+      "name": "python-reviewer"
+    },
+    {
+      "source": "agents/pytorch-build-resolver.md",
+      "output": ".github/copilot/agents/pytorch-build-resolver.md",
+      "name": "pytorch-build-resolver"
+    },
+    {
+      "source": "agents/refactor-cleaner.md",
+      "output": ".github/copilot/agents/refactor-cleaner.md",
+      "name": "refactor-cleaner"
+    },
+    {
+      "source": "agents/rust-build-resolver.md",
+      "output": ".github/copilot/agents/rust-build-resolver.md",
+      "name": "rust-build-resolver"
+    },
+    {
+      "source": "agents/rust-reviewer.md",
+      "output": ".github/copilot/agents/rust-reviewer.md",
+      "name": "rust-reviewer"
+    },
+    {
+      "source": "agents/security-reviewer.md",
+      "output": ".github/copilot/agents/security-reviewer.md",
+      "name": "security-reviewer"
+    },
+    {
+      "source": "agents/tdd-guide.md",
+      "output": ".github/copilot/agents/tdd-guide.md",
+      "name": "tdd-guide"
+    },
+    {
+      "source": "agents/typescript-reviewer.md",
+      "output": ".github/copilot/agents/typescript-reviewer.md",
+      "name": "typescript-reviewer"
+    }
+  ],
+  "skills": [
+    {
+      "source": "skills/agent-eval/SKILL.md",
+      "output": ".github/copilot/skills/agent-eval.md",
+      "name": "agent-eval"
+    },
+    {
+      "source": "skills/agent-harness-construction/SKILL.md",
+      "output": ".github/copilot/skills/agent-harness-construction.md",
+      "name": "agent-harness-construction"
+    },
+    {
+      "source": "skills/agent-payment-x402/SKILL.md",
+      "output": ".github/copilot/skills/agent-payment-x402.md",
+      "name": "agent-payment-x402"
+    },
+    {
+      "source": "skills/agentic-engineering/SKILL.md",
+      "output": ".github/copilot/skills/agentic-engineering.md",
+      "name": "agentic-engineering"
+    },
+    {
+      "source": "skills/ai-first-engineering/SKILL.md",
+      "output": ".github/copilot/skills/ai-first-engineering.md",
+      "name": "ai-first-engineering"
+    },
+    {
+      "source": "skills/ai-regression-testing/SKILL.md",
+      "output": ".github/copilot/skills/ai-regression-testing.md",
+      "name": "ai-regression-testing"
+    },
+    {
+      "source": "skills/android-clean-architecture/SKILL.md",
+      "output": ".github/copilot/skills/android-clean-architecture.md",
+      "name": "android-clean-architecture"
+    },
+    {
+      "source": "skills/api-design/SKILL.md",
+      "output": ".github/copilot/skills/api-design.md",
+      "name": "api-design"
+    },
+    {
+      "source": "skills/architecture-decision-records/SKILL.md",
+      "output": ".github/copilot/skills/architecture-decision-records.md",
+      "name": "architecture-decision-records"
+    },
+    {
+      "source": "skills/article-writing/SKILL.md",
+      "output": ".github/copilot/skills/article-writing.md",
+      "name": "article-writing"
+    },
+    {
+      "source": "skills/autonomous-loops/SKILL.md",
+      "output": ".github/copilot/skills/autonomous-loops.md",
+      "name": "autonomous-loops"
+    },
+    {
+      "source": "skills/backend-patterns/SKILL.md",
+      "output": ".github/copilot/skills/backend-patterns.md",
+      "name": "backend-patterns"
+    },
+    {
+      "source": "skills/benchmark/SKILL.md",
+      "output": ".github/copilot/skills/benchmark.md",
+      "name": "benchmark"
+    },
+    {
+      "source": "skills/blueprint/SKILL.md",
+      "output": ".github/copilot/skills/blueprint.md",
+      "name": "blueprint"
+    },
+    {
+      "source": "skills/browser-qa/SKILL.md",
+      "output": ".github/copilot/skills/browser-qa.md",
+      "name": "browser-qa"
+    },
+    {
+      "source": "skills/bun-runtime/SKILL.md",
+      "output": ".github/copilot/skills/bun-runtime.md",
+      "name": "bun-runtime"
+    },
+    {
+      "source": "skills/canary-watch/SKILL.md",
+      "output": ".github/copilot/skills/canary-watch.md",
+      "name": "canary-watch"
+    },
+    {
+      "source": "skills/carrier-relationship-management/SKILL.md",
+      "output": ".github/copilot/skills/carrier-relationship-management.md",
+      "name": "carrier-relationship-management"
+    },
+    {
+      "source": "skills/ck/SKILL.md",
+      "output": ".github/copilot/skills/ck.md",
+      "name": "ck"
+    },
+    {
+      "source": "skills/claude-api/SKILL.md",
+      "output": ".github/copilot/skills/claude-api.md",
+      "name": "claude-api"
+    },
+    {
+      "source": "skills/claude-devfleet/SKILL.md",
+      "output": ".github/copilot/skills/claude-devfleet.md",
+      "name": "claude-devfleet"
+    },
+    {
+      "source": "skills/click-path-audit/SKILL.md",
+      "output": ".github/copilot/skills/click-path-audit.md",
+      "name": "click-path-audit"
+    },
+    {
+      "source": "skills/clickhouse-io/SKILL.md",
+      "output": ".github/copilot/skills/clickhouse-io.md",
+      "name": "clickhouse-io"
+    },
+    {
+      "source": "skills/codebase-onboarding/SKILL.md",
+      "output": ".github/copilot/skills/codebase-onboarding.md",
+      "name": "codebase-onboarding"
+    },
+    {
+      "source": "skills/coding-standards/SKILL.md",
+      "output": ".github/copilot/skills/coding-standards.md",
+      "name": "coding-standards"
+    },
+    {
+      "source": "skills/compose-multiplatform-patterns/SKILL.md",
+      "output": ".github/copilot/skills/compose-multiplatform-patterns.md",
+      "name": "compose-multiplatform-patterns"
+    },
+    {
+      "source": "skills/configure-ecc/SKILL.md",
+      "output": ".github/copilot/skills/configure-ecc.md",
+      "name": "configure-ecc"
+    },
+    {
+      "source": "skills/content-engine/SKILL.md",
+      "output": ".github/copilot/skills/content-engine.md",
+      "name": "content-engine"
+    },
+    {
+      "source": "skills/content-hash-cache-pattern/SKILL.md",
+      "output": ".github/copilot/skills/content-hash-cache-pattern.md",
+      "name": "content-hash-cache-pattern"
+    },
+    {
+      "source": "skills/context-budget/SKILL.md",
+      "output": ".github/copilot/skills/context-budget.md",
+      "name": "context-budget"
+    },
+    {
+      "source": "skills/continuous-agent-loop/SKILL.md",
+      "output": ".github/copilot/skills/continuous-agent-loop.md",
+      "name": "continuous-agent-loop"
+    },
+    {
+      "source": "skills/continuous-learning-v2/SKILL.md",
+      "output": ".github/copilot/skills/continuous-learning-v2.md",
+      "name": "continuous-learning-v2"
+    },
+    {
+      "source": "skills/continuous-learning/SKILL.md",
+      "output": ".github/copilot/skills/continuous-learning.md",
+      "name": "continuous-learning"
+    },
+    {
+      "source": "skills/cost-aware-llm-pipeline/SKILL.md",
+      "output": ".github/copilot/skills/cost-aware-llm-pipeline.md",
+      "name": "cost-aware-llm-pipeline"
+    },
+    {
+      "source": "skills/cpp-coding-standards/SKILL.md",
+      "output": ".github/copilot/skills/cpp-coding-standards.md",
+      "name": "cpp-coding-standards"
+    },
+    {
+      "source": "skills/cpp-testing/SKILL.md",
+      "output": ".github/copilot/skills/cpp-testing.md",
+      "name": "cpp-testing"
+    },
+    {
+      "source": "skills/crosspost/SKILL.md",
+      "output": ".github/copilot/skills/crosspost.md",
+      "name": "crosspost"
+    },
+    {
+      "source": "skills/customs-trade-compliance/SKILL.md",
+      "output": ".github/copilot/skills/customs-trade-compliance.md",
+      "name": "customs-trade-compliance"
+    },
+    {
+      "source": "skills/data-scraper-agent/SKILL.md",
+      "output": ".github/copilot/skills/data-scraper-agent.md",
+      "name": "data-scraper-agent"
+    },
+    {
+      "source": "skills/database-migrations/SKILL.md",
+      "output": ".github/copilot/skills/database-migrations.md",
+      "name": "database-migrations"
+    },
+    {
+      "source": "skills/deep-research/SKILL.md",
+      "output": ".github/copilot/skills/deep-research.md",
+      "name": "deep-research"
+    },
+    {
+      "source": "skills/deployment-patterns/SKILL.md",
+      "output": ".github/copilot/skills/deployment-patterns.md",
+      "name": "deployment-patterns"
+    },
+    {
+      "source": "skills/design-system/SKILL.md",
+      "output": ".github/copilot/skills/design-system.md",
+      "name": "design-system"
+    },
+    {
+      "source": "skills/django-patterns/SKILL.md",
+      "output": ".github/copilot/skills/django-patterns.md",
+      "name": "django-patterns"
+    },
+    {
+      "source": "skills/django-security/SKILL.md",
+      "output": ".github/copilot/skills/django-security.md",
+      "name": "django-security"
+    },
+    {
+      "source": "skills/django-tdd/SKILL.md",
+      "output": ".github/copilot/skills/django-tdd.md",
+      "name": "django-tdd"
+    },
+    {
+      "source": "skills/django-verification/SKILL.md",
+      "output": ".github/copilot/skills/django-verification.md",
+      "name": "django-verification"
+    },
+    {
+      "source": "skills/dmux-workflows/SKILL.md",
+      "output": ".github/copilot/skills/dmux-workflows.md",
+      "name": "dmux-workflows"
+    },
+    {
+      "source": "skills/docker-patterns/SKILL.md",
+      "output": ".github/copilot/skills/docker-patterns.md",
+      "name": "docker-patterns"
+    },
+    {
+      "source": "skills/documentation-lookup/SKILL.md",
+      "output": ".github/copilot/skills/documentation-lookup.md",
+      "name": "documentation-lookup"
+    },
+    {
+      "source": "skills/e2e-testing/SKILL.md",
+      "output": ".github/copilot/skills/e2e-testing.md",
+      "name": "e2e-testing"
+    },
+    {
+      "source": "skills/energy-procurement/SKILL.md",
+      "output": ".github/copilot/skills/energy-procurement.md",
+      "name": "energy-procurement"
+    },
+    {
+      "source": "skills/enterprise-agent-ops/SKILL.md",
+      "output": ".github/copilot/skills/enterprise-agent-ops.md",
+      "name": "enterprise-agent-ops"
+    },
+    {
+      "source": "skills/eval-harness/SKILL.md",
+      "output": ".github/copilot/skills/eval-harness.md",
+      "name": "eval-harness"
+    },
+    {
+      "source": "skills/exa-search/SKILL.md",
+      "output": ".github/copilot/skills/exa-search.md",
+      "name": "exa-search"
+    },
+    {
+      "source": "skills/fal-ai-media/SKILL.md",
+      "output": ".github/copilot/skills/fal-ai-media.md",
+      "name": "fal-ai-media"
+    },
+    {
+      "source": "skills/flutter-dart-code-review/SKILL.md",
+      "output": ".github/copilot/skills/flutter-dart-code-review.md",
+      "name": "flutter-dart-code-review"
+    },
+    {
+      "source": "skills/foundation-models-on-device/SKILL.md",
+      "output": ".github/copilot/skills/foundation-models-on-device.md",
+      "name": "foundation-models-on-device"
+    },
+    {
+      "source": "skills/frontend-patterns/SKILL.md",
+      "output": ".github/copilot/skills/frontend-patterns.md",
+      "name": "frontend-patterns"
+    },
+    {
+      "source": "skills/frontend-slides/SKILL.md",
+      "output": ".github/copilot/skills/frontend-slides.md",
+      "name": "frontend-slides"
+    },
+    {
+      "source": "skills/git-workflow/SKILL.md",
+      "output": ".github/copilot/skills/git-workflow.md",
+      "name": "git-workflow"
+    },
+    {
+      "source": "skills/golang-patterns/SKILL.md",
+      "output": ".github/copilot/skills/golang-patterns.md",
+      "name": "golang-patterns"
+    },
+    {
+      "source": "skills/golang-testing/SKILL.md",
+      "output": ".github/copilot/skills/golang-testing.md",
+      "name": "golang-testing"
+    },
+    {
+      "source": "skills/healthcare-cdss-patterns/SKILL.md",
+      "output": ".github/copilot/skills/healthcare-cdss-patterns.md",
+      "name": "healthcare-cdss-patterns"
+    },
+    {
+      "source": "skills/healthcare-emr-patterns/SKILL.md",
+      "output": ".github/copilot/skills/healthcare-emr-patterns.md",
+      "name": "healthcare-emr-patterns"
+    },
+    {
+      "source": "skills/healthcare-eval-harness/SKILL.md",
+      "output": ".github/copilot/skills/healthcare-eval-harness.md",
+      "name": "healthcare-eval-harness"
+    },
+    {
+      "source": "skills/healthcare-phi-compliance/SKILL.md",
+      "output": ".github/copilot/skills/healthcare-phi-compliance.md",
+      "name": "healthcare-phi-compliance"
+    },
+    {
+      "source": "skills/inventory-demand-planning/SKILL.md",
+      "output": ".github/copilot/skills/inventory-demand-planning.md",
+      "name": "inventory-demand-planning"
+    },
+    {
+      "source": "skills/investor-materials/SKILL.md",
+      "output": ".github/copilot/skills/investor-materials.md",
+      "name": "investor-materials"
+    },
+    {
+      "source": "skills/investor-outreach/SKILL.md",
+      "output": ".github/copilot/skills/investor-outreach.md",
+      "name": "investor-outreach"
+    },
+    {
+      "source": "skills/iterative-retrieval/SKILL.md",
+      "output": ".github/copilot/skills/iterative-retrieval.md",
+      "name": "iterative-retrieval"
+    },
+    {
+      "source": "skills/java-coding-standards/SKILL.md",
+      "output": ".github/copilot/skills/java-coding-standards.md",
+      "name": "java-coding-standards"
+    },
+    {
+      "source": "skills/jpa-patterns/SKILL.md",
+      "output": ".github/copilot/skills/jpa-patterns.md",
+      "name": "jpa-patterns"
+    },
+    {
+      "source": "skills/kotlin-coroutines-flows/SKILL.md",
+      "output": ".github/copilot/skills/kotlin-coroutines-flows.md",
+      "name": "kotlin-coroutines-flows"
+    },
+    {
+      "source": "skills/kotlin-exposed-patterns/SKILL.md",
+      "output": ".github/copilot/skills/kotlin-exposed-patterns.md",
+      "name": "kotlin-exposed-patterns"
+    },
+    {
+      "source": "skills/kotlin-ktor-patterns/SKILL.md",
+      "output": ".github/copilot/skills/kotlin-ktor-patterns.md",
+      "name": "kotlin-ktor-patterns"
+    },
+    {
+      "source": "skills/kotlin-patterns/SKILL.md",
+      "output": ".github/copilot/skills/kotlin-patterns.md",
+      "name": "kotlin-patterns"
+    },
+    {
+      "source": "skills/kotlin-testing/SKILL.md",
+      "output": ".github/copilot/skills/kotlin-testing.md",
+      "name": "kotlin-testing"
+    },
+    {
+      "source": "skills/laravel-patterns/SKILL.md",
+      "output": ".github/copilot/skills/laravel-patterns.md",
+      "name": "laravel-patterns"
+    },
+    {
+      "source": "skills/laravel-plugin-discovery/SKILL.md",
+      "output": ".github/copilot/skills/laravel-plugin-discovery.md",
+      "name": "laravel-plugin-discovery"
+    },
+    {
+      "source": "skills/laravel-security/SKILL.md",
+      "output": ".github/copilot/skills/laravel-security.md",
+      "name": "laravel-security"
+    },
+    {
+      "source": "skills/laravel-tdd/SKILL.md",
+      "output": ".github/copilot/skills/laravel-tdd.md",
+      "name": "laravel-tdd"
+    },
+    {
+      "source": "skills/laravel-verification/SKILL.md",
+      "output": ".github/copilot/skills/laravel-verification.md",
+      "name": "laravel-verification"
+    },
+    {
+      "source": "skills/liquid-glass-design/SKILL.md",
+      "output": ".github/copilot/skills/liquid-glass-design.md",
+      "name": "liquid-glass-design"
+    },
+    {
+      "source": "skills/logistics-exception-management/SKILL.md",
+      "output": ".github/copilot/skills/logistics-exception-management.md",
+      "name": "logistics-exception-management"
+    },
+    {
+      "source": "skills/market-research/SKILL.md",
+      "output": ".github/copilot/skills/market-research.md",
+      "name": "market-research"
+    },
+    {
+      "source": "skills/mcp-server-patterns/SKILL.md",
+      "output": ".github/copilot/skills/mcp-server-patterns.md",
+      "name": "mcp-server-patterns"
+    },
+    {
+      "source": "skills/nanoclaw-repl/SKILL.md",
+      "output": ".github/copilot/skills/nanoclaw-repl.md",
+      "name": "nanoclaw-repl"
+    },
+    {
+      "source": "skills/nextjs-turbopack/SKILL.md",
+      "output": ".github/copilot/skills/nextjs-turbopack.md",
+      "name": "nextjs-turbopack"
+    },
+    {
+      "source": "skills/nutrient-document-processing/SKILL.md",
+      "output": ".github/copilot/skills/nutrient-document-processing.md",
+      "name": "nutrient-document-processing"
+    },
+    {
+      "source": "skills/nuxt4-patterns/SKILL.md",
+      "output": ".github/copilot/skills/nuxt4-patterns.md",
+      "name": "nuxt4-patterns"
+    },
+    {
+      "source": "skills/openclaw-persona-forge/SKILL.md",
+      "output": ".github/copilot/skills/openclaw-persona-forge.md",
+      "name": "openclaw-persona-forge"
+    },
+    {
+      "source": "skills/perl-patterns/SKILL.md",
+      "output": ".github/copilot/skills/perl-patterns.md",
+      "name": "perl-patterns"
+    },
+    {
+      "source": "skills/perl-security/SKILL.md",
+      "output": ".github/copilot/skills/perl-security.md",
+      "name": "perl-security"
+    },
+    {
+      "source": "skills/perl-testing/SKILL.md",
+      "output": ".github/copilot/skills/perl-testing.md",
+      "name": "perl-testing"
+    },
+    {
+      "source": "skills/plankton-code-quality/SKILL.md",
+      "output": ".github/copilot/skills/plankton-code-quality.md",
+      "name": "plankton-code-quality"
+    },
+    {
+      "source": "skills/postgres-patterns/SKILL.md",
+      "output": ".github/copilot/skills/postgres-patterns.md",
+      "name": "postgres-patterns"
+    },
+    {
+      "source": "skills/product-lens/SKILL.md",
+      "output": ".github/copilot/skills/product-lens.md",
+      "name": "product-lens"
+    },
+    {
+      "source": "skills/production-scheduling/SKILL.md",
+      "output": ".github/copilot/skills/production-scheduling.md",
+      "name": "production-scheduling"
+    },
+    {
+      "source": "skills/project-guidelines-example/SKILL.md",
+      "output": ".github/copilot/skills/project-guidelines-example.md",
+      "name": "project-guidelines-example"
+    },
+    {
+      "source": "skills/prompt-optimizer/SKILL.md",
+      "output": ".github/copilot/skills/prompt-optimizer.md",
+      "name": "prompt-optimizer"
+    },
+    {
+      "source": "skills/python-patterns/SKILL.md",
+      "output": ".github/copilot/skills/python-patterns.md",
+      "name": "python-patterns"
+    },
+    {
+      "source": "skills/python-testing/SKILL.md",
+      "output": ".github/copilot/skills/python-testing.md",
+      "name": "python-testing"
+    },
+    {
+      "source": "skills/pytorch-patterns/SKILL.md",
+      "output": ".github/copilot/skills/pytorch-patterns.md",
+      "name": "pytorch-patterns"
+    },
+    {
+      "source": "skills/quality-nonconformance/SKILL.md",
+      "output": ".github/copilot/skills/quality-nonconformance.md",
+      "name": "quality-nonconformance"
+    },
+    {
+      "source": "skills/ralphinho-rfc-pipeline/SKILL.md",
+      "output": ".github/copilot/skills/ralphinho-rfc-pipeline.md",
+      "name": "ralphinho-rfc-pipeline"
+    },
+    {
+      "source": "skills/regex-vs-llm-structured-text/SKILL.md",
+      "output": ".github/copilot/skills/regex-vs-llm-structured-text.md",
+      "name": "regex-vs-llm-structured-text"
+    },
+    {
+      "source": "skills/repo-scan/SKILL.md",
+      "output": ".github/copilot/skills/repo-scan.md",
+      "name": "repo-scan"
+    },
+    {
+      "source": "skills/returns-reverse-logistics/SKILL.md",
+      "output": ".github/copilot/skills/returns-reverse-logistics.md",
+      "name": "returns-reverse-logistics"
+    },
+    {
+      "source": "skills/rules-distill/SKILL.md",
+      "output": ".github/copilot/skills/rules-distill.md",
+      "name": "rules-distill"
+    },
+    {
+      "source": "skills/rust-patterns/SKILL.md",
+      "output": ".github/copilot/skills/rust-patterns.md",
+      "name": "rust-patterns"
+    },
+    {
+      "source": "skills/rust-testing/SKILL.md",
+      "output": ".github/copilot/skills/rust-testing.md",
+      "name": "rust-testing"
+    },
+    {
+      "source": "skills/safety-guard/SKILL.md",
+      "output": ".github/copilot/skills/safety-guard.md",
+      "name": "safety-guard"
+    },
+    {
+      "source": "skills/santa-method/SKILL.md",
+      "output": ".github/copilot/skills/santa-method.md",
+      "name": "santa-method"
+    },
+    {
+      "source": "skills/search-first/SKILL.md",
+      "output": ".github/copilot/skills/search-first.md",
+      "name": "search-first"
+    },
+    {
+      "source": "skills/security-review/SKILL.md",
+      "output": ".github/copilot/skills/security-review.md",
+      "name": "security-review"
+    },
+    {
+      "source": "skills/security-scan/SKILL.md",
+      "output": ".github/copilot/skills/security-scan.md",
+      "name": "security-scan"
+    },
+    {
+      "source": "skills/skill-comply/SKILL.md",
+      "output": ".github/copilot/skills/skill-comply.md",
+      "name": "skill-comply"
+    },
+    {
+      "source": "skills/skill-stocktake/SKILL.md",
+      "output": ".github/copilot/skills/skill-stocktake.md",
+      "name": "skill-stocktake"
+    },
+    {
+      "source": "skills/springboot-patterns/SKILL.md",
+      "output": ".github/copilot/skills/springboot-patterns.md",
+      "name": "springboot-patterns"
+    },
+    {
+      "source": "skills/springboot-security/SKILL.md",
+      "output": ".github/copilot/skills/springboot-security.md",
+      "name": "springboot-security"
+    },
+    {
+      "source": "skills/springboot-tdd/SKILL.md",
+      "output": ".github/copilot/skills/springboot-tdd.md",
+      "name": "springboot-tdd"
+    },
+    {
+      "source": "skills/springboot-verification/SKILL.md",
+      "output": ".github/copilot/skills/springboot-verification.md",
+      "name": "springboot-verification"
+    },
+    {
+      "source": "skills/strategic-compact/SKILL.md",
+      "output": ".github/copilot/skills/strategic-compact.md",
+      "name": "strategic-compact"
+    },
+    {
+      "source": "skills/swift-actor-persistence/SKILL.md",
+      "output": ".github/copilot/skills/swift-actor-persistence.md",
+      "name": "swift-actor-persistence"
+    },
+    {
+      "source": "skills/swift-concurrency-6-2/SKILL.md",
+      "output": ".github/copilot/skills/swift-concurrency-6-2.md",
+      "name": "swift-concurrency-6-2"
+    },
+    {
+      "source": "skills/swift-protocol-di-testing/SKILL.md",
+      "output": ".github/copilot/skills/swift-protocol-di-testing.md",
+      "name": "swift-protocol-di-testing"
+    },
+    {
+      "source": "skills/swiftui-patterns/SKILL.md",
+      "output": ".github/copilot/skills/swiftui-patterns.md",
+      "name": "swiftui-patterns"
+    },
+    {
+      "source": "skills/tdd-workflow/SKILL.md",
+      "output": ".github/copilot/skills/tdd-workflow.md",
+      "name": "tdd-workflow"
+    },
+    {
+      "source": "skills/team-builder/SKILL.md",
+      "output": ".github/copilot/skills/team-builder.md",
+      "name": "team-builder"
+    },
+    {
+      "source": "skills/token-budget-advisor/SKILL.md",
+      "output": ".github/copilot/skills/token-budget-advisor.md",
+      "name": "token-budget-advisor"
+    },
+    {
+      "source": "skills/verification-loop/SKILL.md",
+      "output": ".github/copilot/skills/verification-loop.md",
+      "name": "verification-loop"
+    },
+    {
+      "source": "skills/video-editing/SKILL.md",
+      "output": ".github/copilot/skills/video-editing.md",
+      "name": "video-editing"
+    },
+    {
+      "source": "skills/videodb/SKILL.md",
+      "output": ".github/copilot/skills/videodb.md",
+      "name": "videodb"
+    },
+    {
+      "source": "skills/visa-doc-translate/SKILL.md",
+      "output": ".github/copilot/skills/visa-doc-translate.md",
+      "name": "visa-doc-translate"
+    },
+    {
+      "source": "skills/x-api/SKILL.md",
+      "output": ".github/copilot/skills/x-api.md",
+      "name": "x-api"
+    }
+  ],
+  "prompts": [
+    {
+      "source": "commands/aside.md",
+      "output": ".github/prompts/ecc/aside.prompt.md",
+      "name": "aside"
+    },
+    {
+      "source": "commands/build-fix.md",
+      "output": ".github/prompts/ecc/build-fix.prompt.md",
+      "name": "build-fix"
+    },
+    {
+      "source": "commands/checkpoint.md",
+      "output": ".github/prompts/ecc/checkpoint.prompt.md",
+      "name": "checkpoint"
+    },
+    {
+      "source": "commands/claw.md",
+      "output": ".github/prompts/ecc/claw.prompt.md",
+      "name": "claw"
+    },
+    {
+      "source": "commands/code-review.md",
+      "output": ".github/prompts/ecc/code-review.prompt.md",
+      "name": "code-review"
+    },
+    {
+      "source": "commands/context-budget.md",
+      "output": ".github/prompts/ecc/context-budget.prompt.md",
+      "name": "context-budget"
+    },
+    {
+      "source": "commands/cpp-build.md",
+      "output": ".github/prompts/ecc/cpp-build.prompt.md",
+      "name": "cpp-build"
+    },
+    {
+      "source": "commands/cpp-review.md",
+      "output": ".github/prompts/ecc/cpp-review.prompt.md",
+      "name": "cpp-review"
+    },
+    {
+      "source": "commands/cpp-test.md",
+      "output": ".github/prompts/ecc/cpp-test.prompt.md",
+      "name": "cpp-test"
+    },
+    {
+      "source": "commands/devfleet.md",
+      "output": ".github/prompts/ecc/devfleet.prompt.md",
+      "name": "devfleet"
+    },
+    {
+      "source": "commands/docs.md",
+      "output": ".github/prompts/ecc/docs.prompt.md",
+      "name": "docs"
+    },
+    {
+      "source": "commands/e2e.md",
+      "output": ".github/prompts/ecc/e2e.prompt.md",
+      "name": "e2e"
+    },
+    {
+      "source": "commands/eval.md",
+      "output": ".github/prompts/ecc/eval.prompt.md",
+      "name": "eval"
+    },
+    {
+      "source": "commands/evolve.md",
+      "output": ".github/prompts/ecc/evolve.prompt.md",
+      "name": "evolve"
+    },
+    {
+      "source": "commands/go-build.md",
+      "output": ".github/prompts/ecc/go-build.prompt.md",
+      "name": "go-build"
+    },
+    {
+      "source": "commands/go-review.md",
+      "output": ".github/prompts/ecc/go-review.prompt.md",
+      "name": "go-review"
+    },
+    {
+      "source": "commands/go-test.md",
+      "output": ".github/prompts/ecc/go-test.prompt.md",
+      "name": "go-test"
+    },
+    {
+      "source": "commands/gradle-build.md",
+      "output": ".github/prompts/ecc/gradle-build.prompt.md",
+      "name": "gradle-build"
+    },
+    {
+      "source": "commands/harness-audit.md",
+      "output": ".github/prompts/ecc/harness-audit.prompt.md",
+      "name": "harness-audit"
+    },
+    {
+      "source": "commands/instinct-export.md",
+      "output": ".github/prompts/ecc/instinct-export.prompt.md",
+      "name": "instinct-export"
+    },
+    {
+      "source": "commands/instinct-import.md",
+      "output": ".github/prompts/ecc/instinct-import.prompt.md",
+      "name": "instinct-import"
+    },
+    {
+      "source": "commands/instinct-status.md",
+      "output": ".github/prompts/ecc/instinct-status.prompt.md",
+      "name": "instinct-status"
+    },
+    {
+      "source": "commands/kotlin-build.md",
+      "output": ".github/prompts/ecc/kotlin-build.prompt.md",
+      "name": "kotlin-build"
+    },
+    {
+      "source": "commands/kotlin-review.md",
+      "output": ".github/prompts/ecc/kotlin-review.prompt.md",
+      "name": "kotlin-review"
+    },
+    {
+      "source": "commands/kotlin-test.md",
+      "output": ".github/prompts/ecc/kotlin-test.prompt.md",
+      "name": "kotlin-test"
+    },
+    {
+      "source": "commands/learn-eval.md",
+      "output": ".github/prompts/ecc/learn-eval.prompt.md",
+      "name": "learn-eval"
+    },
+    {
+      "source": "commands/learn.md",
+      "output": ".github/prompts/ecc/learn.prompt.md",
+      "name": "learn"
+    },
+    {
+      "source": "commands/loop-start.md",
+      "output": ".github/prompts/ecc/loop-start.prompt.md",
+      "name": "loop-start"
+    },
+    {
+      "source": "commands/loop-status.md",
+      "output": ".github/prompts/ecc/loop-status.prompt.md",
+      "name": "loop-status"
+    },
+    {
+      "source": "commands/model-route.md",
+      "output": ".github/prompts/ecc/model-route.prompt.md",
+      "name": "model-route"
+    },
+    {
+      "source": "commands/multi-backend.md",
+      "output": ".github/prompts/ecc/multi-backend.prompt.md",
+      "name": "multi-backend"
+    },
+    {
+      "source": "commands/multi-execute.md",
+      "output": ".github/prompts/ecc/multi-execute.prompt.md",
+      "name": "multi-execute"
+    },
+    {
+      "source": "commands/multi-frontend.md",
+      "output": ".github/prompts/ecc/multi-frontend.prompt.md",
+      "name": "multi-frontend"
+    },
+    {
+      "source": "commands/multi-plan.md",
+      "output": ".github/prompts/ecc/multi-plan.prompt.md",
+      "name": "multi-plan"
+    },
+    {
+      "source": "commands/multi-workflow.md",
+      "output": ".github/prompts/ecc/multi-workflow.prompt.md",
+      "name": "multi-workflow"
+    },
+    {
+      "source": "commands/orchestrate.md",
+      "output": ".github/prompts/ecc/orchestrate.prompt.md",
+      "name": "orchestrate"
+    },
+    {
+      "source": "commands/plan.md",
+      "output": ".github/prompts/ecc/plan.prompt.md",
+      "name": "plan"
+    },
+    {
+      "source": "commands/pm2.md",
+      "output": ".github/prompts/ecc/pm2.prompt.md",
+      "name": "pm2"
+    },
+    {
+      "source": "commands/projects.md",
+      "output": ".github/prompts/ecc/projects.prompt.md",
+      "name": "projects"
+    },
+    {
+      "source": "commands/promote.md",
+      "output": ".github/prompts/ecc/promote.prompt.md",
+      "name": "promote"
+    },
+    {
+      "source": "commands/prompt-optimize.md",
+      "output": ".github/prompts/ecc/prompt-optimize.prompt.md",
+      "name": "prompt-optimize"
+    },
+    {
+      "source": "commands/prune.md",
+      "output": ".github/prompts/ecc/prune.prompt.md",
+      "name": "prune"
+    },
+    {
+      "source": "commands/python-review.md",
+      "output": ".github/prompts/ecc/python-review.prompt.md",
+      "name": "python-review"
+    },
+    {
+      "source": "commands/quality-gate.md",
+      "output": ".github/prompts/ecc/quality-gate.prompt.md",
+      "name": "quality-gate"
+    },
+    {
+      "source": "commands/refactor-clean.md",
+      "output": ".github/prompts/ecc/refactor-clean.prompt.md",
+      "name": "refactor-clean"
+    },
+    {
+      "source": "commands/resume-session.md",
+      "output": ".github/prompts/ecc/resume-session.prompt.md",
+      "name": "resume-session"
+    },
+    {
+      "source": "commands/rules-distill.md",
+      "output": ".github/prompts/ecc/rules-distill.prompt.md",
+      "name": "rules-distill"
+    },
+    {
+      "source": "commands/rust-build.md",
+      "output": ".github/prompts/ecc/rust-build.prompt.md",
+      "name": "rust-build"
+    },
+    {
+      "source": "commands/rust-review.md",
+      "output": ".github/prompts/ecc/rust-review.prompt.md",
+      "name": "rust-review"
+    },
+    {
+      "source": "commands/rust-test.md",
+      "output": ".github/prompts/ecc/rust-test.prompt.md",
+      "name": "rust-test"
+    },
+    {
+      "source": "commands/save-session.md",
+      "output": ".github/prompts/ecc/save-session.prompt.md",
+      "name": "save-session"
+    },
+    {
+      "source": "commands/sessions.md",
+      "output": ".github/prompts/ecc/sessions.prompt.md",
+      "name": "sessions"
+    },
+    {
+      "source": "commands/setup-pm.md",
+      "output": ".github/prompts/ecc/setup-pm.prompt.md",
+      "name": "setup-pm"
+    },
+    {
+      "source": "commands/skill-create.md",
+      "output": ".github/prompts/ecc/skill-create.prompt.md",
+      "name": "skill-create"
+    },
+    {
+      "source": "commands/skill-health.md",
+      "output": ".github/prompts/ecc/skill-health.prompt.md",
+      "name": "skill-health"
+    },
+    {
+      "source": "commands/tdd.md",
+      "output": ".github/prompts/ecc/tdd.prompt.md",
+      "name": "tdd"
+    },
+    {
+      "source": "commands/test-coverage.md",
+      "output": ".github/prompts/ecc/test-coverage.prompt.md",
+      "name": "test-coverage"
+    },
+    {
+      "source": "commands/update-codemaps.md",
+      "output": ".github/prompts/ecc/update-codemaps.prompt.md",
+      "name": "update-codemaps"
+    },
+    {
+      "source": "commands/update-docs.md",
+      "output": ".github/prompts/ecc/update-docs.prompt.md",
+      "name": "update-docs"
+    },
+    {
+      "source": "commands/verify.md",
+      "output": ".github/prompts/ecc/verify.prompt.md",
+      "name": "verify"
+    }
+  ]
+}

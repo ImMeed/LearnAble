@@ -1,6 +1,8 @@
 type Session = {
   accessToken: string;
   role: string;
+  questionnaireDueCount?: number | null;
+  screeningCompleted?: boolean | null;
 };
 
 const STORAGE_KEY = "learnable_session";
