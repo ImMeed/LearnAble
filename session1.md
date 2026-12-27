@@ -1,5 +1,8 @@
 # LearnAble Session 1 Summary (2026-03-26)
 
+> Historical note: this file captures the project state at the end of Session 1 only.
+> For current implementation status, use `README.md`, `backend/README.md`, and `implementation-roadmap.md`.
+
 ## 1. Objective and Scope
 This session established a working MVP foundation for **LearnAble** using:
 - Backend: FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL

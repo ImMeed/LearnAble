@@ -4,7 +4,7 @@ from fastapi import status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.i18n import localized_http_exception
+from app.core.i18n import localized_http_exception, translate
 from app.core.roles import UserRole
 from app.core.security import CurrentUser
 from app.modules.classrooms import repository as classrooms_repository
@@ -29,6 +29,15 @@ from app.modules.study.schemas import (
 
 def fetch_study_status(session: Session) -> str:
     return repository.get_study_status(session)
+
+
+def _student_screening_reminder(session: Session, current_user: CurrentUser, locale: str) -> tuple[bool, str | None, str | None]:
+    if current_user.role != UserRole.ROLE_STUDENT:
+        return False, None, None
+    if repository.get_student_screening(session, current_user.user_id) is not None:
+        return False, None, None
+    code = "SCREENING_RECOMMENDED"
+    return True, code, translate(code, locale)
 
 
 def _lesson_title(lesson, locale: str) -> str:
@@ -108,18 +117,28 @@ def get_lessons_for_user(session: Session, locale: str, current_user: CurrentUse
         LessonSummary(id=lesson.id, title=_lesson_title(lesson, locale), difficulty=lesson.difficulty)
         for lesson in lessons
     ]
-    return LessonListResponse(items=items)
+    screening_pending, screening_message_code, screening_message = _student_screening_reminder(session, current_user, locale)
+    return LessonListResponse(
+        items=items,
+        screening_pending=screening_pending,
+        screening_message_code=screening_message_code,
+        screening_message=screening_message,
+    )
 
 
 def get_lesson_detail(session: Session, lesson_id: UUID, locale: str, current_user: CurrentUser) -> LessonDetailResponse:
     lesson = _get_scoped_lesson(session, lesson_id, current_user)
     if lesson is None:
         raise localized_http_exception(status.HTTP_404_NOT_FOUND, "LESSON_NOT_FOUND", locale)
+    screening_pending, screening_message_code, screening_message = _student_screening_reminder(session, current_user, locale)
     return LessonDetailResponse(
         id=lesson.id,
         title=_lesson_title(lesson, locale),
         body=_lesson_body(lesson, locale),
         difficulty=lesson.difficulty,
+        screening_pending=screening_pending,
+        screening_message_code=screening_message_code,
+        screening_message=screening_message,
     )
 
 

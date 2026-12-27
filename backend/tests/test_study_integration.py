@@ -138,6 +138,35 @@ def test_study_assist_requires_auth() -> None:
     client.close()
 
 
+def test_unscreened_student_gets_screening_reminder_on_lessons() -> None:
+    previous_classroom_flag = settings.classroom_system_enabled
+    settings.classroom_system_enabled = False
+    session = SessionLocal()
+    client = _make_client(session)
+    try:
+        token, lesson_id, _ = _seed_student_and_lesson(session)
+        headers = {"Authorization": f"Bearer {token}", "x-lang": "en"}
+
+        lessons_response = client.get("/study/lessons", headers=headers)
+        assert lessons_response.status_code == 200
+        lessons_data = lessons_response.json()
+        assert lessons_data["screening_pending"] is True
+        assert lessons_data["screening_message_code"] == "SCREENING_RECOMMENDED"
+        assert isinstance(lessons_data.get("screening_message"), str)
+
+        lesson_detail_response = client.get(f"/study/lessons/{lesson_id}", headers=headers)
+        assert lesson_detail_response.status_code == 200
+        lesson_detail_data = lesson_detail_response.json()
+        assert lesson_detail_data["screening_pending"] is True
+        assert lesson_detail_data["screening_message_code"] == "SCREENING_RECOMMENDED"
+        assert isinstance(lesson_detail_data.get("screening_message"), str)
+    finally:
+        settings.classroom_system_enabled = previous_classroom_flag
+        app.dependency_overrides.clear()
+        client.close()
+        session.close()
+
+
 def test_study_course_completion_is_saved_idempotently() -> None:
     previous_classroom_flag = settings.classroom_system_enabled
     settings.classroom_system_enabled = False

@@ -32,6 +32,7 @@ def _request_item(record) -> AssistanceRequestItem:
         student_user_id=record.student_user_id,
         tutor_user_id=record.tutor_user_id,
         lesson_id=record.lesson_id,
+        thread_id=record.thread_id,
         topic=record.topic,
         message=record.message,
         preferred_at=record.preferred_at,

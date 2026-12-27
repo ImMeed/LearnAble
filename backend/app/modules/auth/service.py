@@ -7,6 +7,8 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.db.models.economy import PointsWallet
 from app.modules.auth import repository
 from app.modules.auth.schemas import AuthResponse, LoginRequest, RegisterRequest
+from app.modules.questionnaires import repository as questionnaires_repository
+from app.modules.study import repository as study_repository
 
 
 ALLOWED_SELF_REGISTER_ROLES = {
@@ -45,7 +47,15 @@ def register_user(session: Session, payload: RegisterRequest, locale: str) -> Au
     session.commit()
 
     token = create_access_token(user.id, str(user.role), user.email)
-    return AuthResponse(access_token=token, role=user.role)
+    screening_completed = None
+    if user.role == UserRole.ROLE_STUDENT:
+        screening_completed = study_repository.get_student_screening(session, user.id) is not None
+    return AuthResponse(
+        access_token=token,
+        role=user.role,
+        questionnaire_due_count=None,
+        screening_completed=screening_completed,
+    )
 
 
 def login_user(session: Session, payload: LoginRequest, locale: str) -> AuthResponse:
@@ -54,4 +64,16 @@ def login_user(session: Session, payload: LoginRequest, locale: str) -> AuthResp
         raise localized_http_exception(status.HTTP_401_UNAUTHORIZED, "INVALID_CREDENTIALS", locale)
 
     token = create_access_token(user.id, str(user.role), user.email)
-    return AuthResponse(access_token=token, role=user.role)
+    questionnaire_due_count = None
+    screening_completed = None
+    if user.role == UserRole.ROLE_TUTOR:
+        questionnaire_due_count = questionnaires_repository.get_due_student_count_for_teacher(session, user.id)
+    if user.role == UserRole.ROLE_STUDENT:
+        screening_completed = study_repository.get_student_screening(session, user.id) is not None
+
+    return AuthResponse(
+        access_token=token,
+        role=user.role,
+        questionnaire_due_count=questionnaire_due_count,
+        screening_completed=screening_completed,
+    )

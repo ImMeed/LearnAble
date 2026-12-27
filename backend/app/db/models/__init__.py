@@ -7,8 +7,14 @@ from app.db.models.economy import PointTransaction, PointsWallet, XpLedger
 from app.db.models.forum import ForumComment, ForumPost, ForumReport, ForumSpace, ForumVote
 from app.db.models.library import Book, DigitalPurchase
 from app.db.models.links import StudentParentLink, StudentPsychologistLink
+from app.db.models.messages import Message, MessageThread
 from app.db.models.notifications import Notification
-from app.db.models.psychologist import PsychologistSupportConfirmation, TeacherQuestionnaire
+from app.db.models.psychologist import (
+    BiWeeklyQuestionnaire,
+    BiWeeklyQuestionnaireStatus,
+    PsychologistSupportConfirmation,
+    TeacherQuestionnaire,
+)
 from app.db.models.quiz import Quiz, QuizAttempt, QuizQuestion
 from app.db.models.reading_lab import ReadingLabSession, ReadingSupportProfile
 from app.db.models.spelling import SpellingActivity, SpellingSession
@@ -39,10 +45,14 @@ __all__ = [
     "Lesson",
     "LessonFlashcard",
     "LessonReadingGame",
+    "Message",
+    "MessageThread",
     "StudentCourseCompletion",
     "Notification",
     "PointTransaction",
     "PointsWallet",
+    "BiWeeklyQuestionnaire",
+    "BiWeeklyQuestionnaireStatus",
     "PsychologistSupportConfirmation",
     "Quiz",
     "QuizAttempt",

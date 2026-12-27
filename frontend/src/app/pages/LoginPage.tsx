@@ -104,12 +104,22 @@ export function LoginPage() {
           { headers: { "x-lang": locale } },
         );
 
-        const data = response.data as { access_token: string; role: string };
-        setSession({ accessToken: data.access_token, role: data.role });
+        const data = response.data as {
+          access_token: string;
+          role: string;
+          questionnaire_due_count?: number | null;
+          screening_completed?: boolean | null;
+        };
+        setSession({
+          accessToken: data.access_token,
+          role: data.role,
+          questionnaireDueCount: data.questionnaire_due_count ?? null,
+          screeningCompleted: data.screening_completed ?? null,
+        });
         
         // Always redirect newly registered students to onboarding
         // (whether they came from onboarding flow or registered directly from login page)
-        if (data.role === "ROLE_STUDENT") {
+        if (data.role === "ROLE_STUDENT" && data.screening_completed !== true) {
           navigate(`${prefix}/student/onboarding?fromRegister=1`, { replace: true });
         } else {
           navigate(`${prefix}${routeFromRole(data.role)}`, { replace: true });
@@ -126,8 +136,23 @@ export function LoginPage() {
         { headers: { "x-lang": locale } },
       );
 
-      const data = response.data as { access_token: string; role: string };
-      setSession({ accessToken: data.access_token, role: data.role });
+      const data = response.data as {
+        access_token: string;
+        role: string;
+        questionnaire_due_count?: number | null;
+        screening_completed?: boolean | null;
+      };
+      setSession({
+        accessToken: data.access_token,
+        role: data.role,
+        questionnaireDueCount: data.questionnaire_due_count ?? null,
+        screeningCompleted: data.screening_completed ?? null,
+      });
+
+      if (data.role === "ROLE_STUDENT" && data.screening_completed === false) {
+        navigate(`${prefix}/student/onboarding`, { replace: true });
+        return;
+      }
 
       if (data.role === "ROLE_STUDENT" && localStorage.getItem("learnable_onboarding_pending") === "true") {
         navigate(`${prefix}/student/onboarding`, { replace: true });

@@ -2,6 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { apiClient } from "../../api/client";
+import {
+  createOrGetThread,
+  getThreadDetail,
+  listThreads,
+  markMessageRead,
+  replyToThread,
+  type MessageItem,
+  type MessageThreadItem,
+} from "../../api/messagesApi";
 import { SupportManagementCard, type ReadingLabChildOption, type ReadingLabPlan } from "../components/SupportManagementCard";
 import { READING_LAB_ENABLED } from "../features";
 import {
@@ -14,6 +23,7 @@ import {
 
 export function ParentDashboardPageV2() {
   const { t, i18n } = useTranslation();
+  const locale: "ar" | "en" = i18n.resolvedLanguage === "en" ? "en" : "ar";
   const requestConfig = useMemo(() => localeRequestConfig(i18n.resolvedLanguage), [i18n.resolvedLanguage]);
 
   const [status, setStatus] = useState("");
@@ -23,6 +33,13 @@ export function ParentDashboardPageV2() {
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [readingLabPlan, setReadingLabPlan] = useState<ReadingLabPlan | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
+  const [messageMode, setMessageMode] = useState<"compose" | "inbox">("compose");
+  const [parentThreads, setParentThreads] = useState<MessageThreadItem[]>([]);
+  const [selectedThread, setSelectedThread] = useState<MessageThreadItem | null>(null);
+  const [threadMessages, setThreadMessages] = useState<MessageItem[]>([]);
+  const [composeBody, setComposeBody] = useState("");
+  const [replyBody, setReplyBody] = useState("");
+  const [sendingMessage, setSendingMessage] = useState(false);
 
   const loadPlan = async (studentId: string) => {
     if (!READING_LAB_ENABLED || !studentId) {
@@ -38,6 +55,68 @@ export function ParentDashboardPageV2() {
       setStatus(errorMessage(error));
     } finally {
       setLoadingPlan(false);
+    }
+  };
+
+  const loadParentThreads = async () => {
+    try {
+      const items = await listThreads({ locale, threadType: "direct" });
+      setParentThreads(items);
+    } catch {
+      setParentThreads([]);
+    }
+  };
+
+  const openThread = async (thread: MessageThreadItem) => {
+    setSelectedThread(thread);
+    try {
+      const detail = await getThreadDetail({ threadId: thread.id, locale });
+      setThreadMessages(detail.messages);
+      await Promise.all(
+        detail.messages
+          .filter((item) => item.sender_id === detail.thread.counterpart_id && !item.is_read)
+          .map((item) => markMessageRead({ messageId: item.id, locale }).catch(() => undefined)),
+      );
+      await loadParentThreads();
+    } catch (error) {
+      setThreadMessages([]);
+      setStatus(errorMessage(error));
+    }
+  };
+
+  const sendCompose = async () => {
+    const body = composeBody.trim();
+    if (!body) return;
+    setSendingMessage(true);
+    try {
+      const thread = await createOrGetThread({
+        threadType: "direct",
+        locale,
+        studentUserId: selectedStudentId || undefined,
+        initialBody: body,
+      });
+      setComposeBody("");
+      setMessageMode("inbox");
+      await loadParentThreads();
+      await openThread(thread);
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setSendingMessage(false);
+    }
+  };
+
+  const sendReply = async () => {
+    if (!selectedThread || !replyBody.trim()) return;
+    setSendingMessage(true);
+    try {
+      await replyToThread({ threadId: selectedThread.id, body: replyBody.trim(), locale });
+      setReplyBody("");
+      await openThread(selectedThread);
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setSendingMessage(false);
     }
   };
 
@@ -62,6 +141,7 @@ export function ParentDashboardPageV2() {
       } else {
         setReadingLabPlan(null);
       }
+      await loadParentThreads();
       setStatus(t("dashboards.parent.loaded"));
     } catch (error) {
       setStatus(errorMessage(error));
@@ -175,6 +255,77 @@ export function ParentDashboardPageV2() {
 
           <section className="card portal-inner-card checkpoint-block">
             <h4>{t("dashboards.parent.messagesUpdates")}</h4>
+            <div className="inline-actions checkpoint-block">
+              <button
+                type="button"
+                className={messageMode === "compose" ? "" : "secondary"}
+                onClick={() => setMessageMode("compose")}
+              >
+                {t("dashboards.parent.compose")}
+              </button>
+              <button
+                type="button"
+                className={messageMode === "inbox" ? "" : "secondary"}
+                onClick={() => setMessageMode("inbox")}
+              >
+                {t("dashboards.parent.inbox")} {parentThreads.some((item) => item.unread_count > 0) ? "•" : ""}
+              </button>
+            </div>
+
+            {messageMode === "compose" ? (
+              <div className="stack-list checkpoint-block">
+                <p className="muted">{t("dashboards.parent.messageTeacher")}</p>
+                <textarea
+                  rows={4}
+                  value={composeBody}
+                  onChange={(event) => setComposeBody(event.target.value)}
+                  placeholder={t("dashboards.parent.messageTeacher")}
+                />
+                <button type="button" onClick={() => void sendCompose()} disabled={sendingMessage || !composeBody.trim()}>
+                  {sendingMessage ? t("login.pleaseWait") : t("dashboards.studentV2.send")}
+                </button>
+              </div>
+            ) : (
+              <div className="stack-list checkpoint-block">
+                {parentThreads.map((thread) => (
+                  <article className="notification-item" key={thread.id}>
+                    <button type="button" className="request-card" onClick={() => void openThread(thread)}>
+                      <div className="request-head-row">
+                        <strong>{thread.counterpart_label}</strong>
+                        <span className="status-chip">{thread.unread_count > 0 ? `• ${thread.unread_count}` : ""}</span>
+                      </div>
+                      <p>{thread.last_message_preview || t("dashboards.common.none")}</p>
+                    </button>
+                  </article>
+                ))}
+                {parentThreads.length === 0 ? <p className="muted">{t("dashboards.common.none")}</p> : null}
+
+                {selectedThread ? (
+                  <article className="card portal-inner-card p-4">
+                    <h4>{selectedThread.counterpart_label}</h4>
+                    <div className="stack-list checkpoint-block">
+                      {threadMessages.map((item) => (
+                        <article key={item.id} className="notification-item">
+                          <p>{item.body}</p>
+                        </article>
+                      ))}
+                    </div>
+                    <div className="inline-actions checkpoint-block">
+                      <textarea
+                        rows={3}
+                        value={replyBody}
+                        onChange={(event) => setReplyBody(event.target.value)}
+                        placeholder={t("dashboards.forum.replyPlaceholder")}
+                      />
+                      <button type="button" onClick={() => void sendReply()} disabled={sendingMessage || !replyBody.trim()}>
+                        {sendingMessage ? t("login.pleaseWait") : t("dashboards.forum.replyAction")}
+                      </button>
+                    </div>
+                  </article>
+                ) : null}
+              </div>
+            )}
+
             <div className="stack-list">
               {notifications.slice(0, 3).map((item) => (
                 <article className="notification-item" key={item.id}>
@@ -224,7 +375,7 @@ export function ParentDashboardPageV2() {
 
           <article className="card portal-inner-card quick-actions-card">
             <h4>{t("dashboards.parent.quickActions")}</h4>
-            <button type="button">{t("dashboards.parent.messageTeacher")}</button>
+            <button type="button" onClick={() => setMessageMode("compose")}>{t("dashboards.parent.messageTeacher")}</button>
             <button type="button" className="secondary">{t("dashboards.parent.viewReport")}</button>
             <button type="button" className="secondary">{t("dashboards.parent.scheduleMeeting")}</button>
           </article>

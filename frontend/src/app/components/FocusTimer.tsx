@@ -1,5 +1,5 @@
 import { Clock3 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FocusTimerCard as FocusTimerCardUI, useFocusTimerState } from "../../features/focus-timer";
@@ -17,14 +17,22 @@ function formatDuration(totalSeconds: number): string {
 export function FocusTimer({ defaultDuration = 25 }: FocusTimerProps) {
   const { t } = useTranslation();
   const { state, setDuration, setMinimized, remainingSeconds, isActive } = useFocusTimerState();
+  const appliedDefaultRef = useRef<number | null>(null);
 
   const desiredDefaultSeconds = Math.max(1, defaultDuration) * 60;
 
   useEffect(() => {
-    if (!isActive && state.durationSeconds !== desiredDefaultSeconds && state.elapsed === 0) {
-      setDuration(desiredDefaultSeconds);
+    if (isActive || state.elapsed !== 0 || state.status !== "idle") {
+      return;
     }
-  }, [desiredDefaultSeconds, isActive, setDuration, state.durationSeconds, state.elapsed]);
+
+    if (appliedDefaultRef.current === desiredDefaultSeconds) {
+      return;
+    }
+
+    setDuration(desiredDefaultSeconds);
+    appliedDefaultRef.current = desiredDefaultSeconds;
+  }, [desiredDefaultSeconds, isActive, setDuration, state.elapsed, state.status]);
 
   if (isActive) {
     return (

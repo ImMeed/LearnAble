@@ -37,6 +37,7 @@ class TeacherAssistanceRequest(Base):
     __table_args__ = (
         Index("ix_teacher_assistance_requests_status", "status"),
         Index("ix_teacher_assistance_requests_tutor", "tutor_user_id"),
+        Index("ix_teacher_assistance_requests_thread", "thread_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -48,6 +49,9 @@ class TeacherAssistanceRequest(Base):
     )
     lesson_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("lessons.id", ondelete="SET NULL"), nullable=True
+    )
+    thread_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("message_threads.id", ondelete="SET NULL"), nullable=True
     )
     topic: Mapped[str] = mapped_column(String(255), nullable=False)
     message: Mapped[str] = mapped_column(String(1000), nullable=False)

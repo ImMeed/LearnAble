@@ -4,6 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Award, Brain, Flame, Rocket, ShieldCheck, Star, type LucideIcon } from "lucide-react";
 
 import { apiClient } from "../../api/client";
+import {
+  getThreadDetail,
+  listThreads,
+  markMessageRead,
+  replyToThread,
+  type MessageItem,
+  type MessageThreadItem,
+} from "../../api/messagesApi";
 import { CLASSROOM_SYSTEM_ENABLED, READING_LAB_ENABLED } from "../features";
 import { ADHDToDoList } from "../components/ADHDToDoList";
 import { FocusTimer } from "../components/FocusTimer";
@@ -291,6 +299,20 @@ export function StudentDashboardPageV2() {
   const [readingLabSummary, setReadingLabSummary] = useState<ReadingLabSummary | null>(null);
   const [studentLinkId, setStudentLinkId] = useState("");
   const [activeSection, setActiveSection] = useState<StudentSection>("courses");
+  const [helpThreads, setHelpThreads] = useState<MessageThreadItem[]>([]);
+  const [directThreads, setDirectThreads] = useState<MessageThreadItem[]>([]);
+  const [selectedHelpThread, setSelectedHelpThread] = useState<MessageThreadItem | null>(null);
+  const [helpThreadMessages, setHelpThreadMessages] = useState<MessageItem[]>([]);
+  const [helpReplyDraft, setHelpReplyDraft] = useState("");
+  const [showHelpForm, setShowHelpForm] = useState(false);
+  const [helpSubjectInput, setHelpSubjectInput] = useState("");
+  const [helpBodyInput, setHelpBodyInput] = useState("");
+  const [forumMode, setForumMode] = useState<"community" | "inbox">("community");
+  const [selectedDirectThread, setSelectedDirectThread] = useState<MessageThreadItem | null>(null);
+  const [directThreadMessages, setDirectThreadMessages] = useState<MessageItem[]>([]);
+  const [directReplyDraft, setDirectReplyDraft] = useState("");
+  const [sendingHelpReply, setSendingHelpReply] = useState(false);
+  const [sendingDirectReply, setSendingDirectReply] = useState(false);
   const [showReadingLab, setShowReadingLab] = useState(true);
   const [readingLabVisibilityInitialized, setReadingLabVisibilityInitialized] = useState(false);
   const [studentClassrooms, setStudentClassrooms] = useState<StudentClassroomItem[]>([]);
@@ -300,6 +322,7 @@ export function StudentDashboardPageV2() {
   const [joiningClassroom, setJoiningClassroom] = useState(false);
   const [leavingClassroomId, setLeavingClassroomId] = useState<string | null>(null);
 
+  const locale: "ar" | "en" = i18n.resolvedLanguage === "en" ? "en" : "ar";
   const prefix = useMemo(() => localePrefix(i18n.resolvedLanguage), [i18n.resolvedLanguage]);
   const requestConfig = useMemo(() => localeRequestConfig(i18n.resolvedLanguage), [i18n.resolvedLanguage]);
 
@@ -426,6 +449,104 @@ export function StudentDashboardPageV2() {
       setStatus(errorMessage(error));
     } finally {
       setRequestingTeacherId(null);
+    }
+  };
+
+  const loadMessagingThreads = async () => {
+    try {
+      const [helpItems, directItems] = await Promise.all([
+        listThreads({ locale, threadType: "help_request" }),
+        listThreads({ locale, threadType: "direct" }),
+      ]);
+      setHelpThreads(helpItems);
+      setDirectThreads(directItems);
+    } catch {
+      setHelpThreads([]);
+      setDirectThreads([]);
+    }
+  };
+
+  const openHelpThread = async (thread: MessageThreadItem) => {
+    setSelectedHelpThread(thread);
+    try {
+      const detail = await getThreadDetail({ threadId: thread.id, locale });
+      setHelpThreadMessages(detail.messages);
+      await Promise.all(
+        detail.messages
+          .filter((item) => item.sender_id === detail.thread.counterpart_id && !item.is_read)
+          .map((item) => markMessageRead({ messageId: item.id, locale }).catch(() => undefined)),
+      );
+      await loadMessagingThreads();
+    } catch (error) {
+      setHelpThreadMessages([]);
+      setStatus(errorMessage(error));
+    }
+  };
+
+  const openDirectThread = async (thread: MessageThreadItem) => {
+    setSelectedDirectThread(thread);
+    try {
+      const detail = await getThreadDetail({ threadId: thread.id, locale });
+      setDirectThreadMessages(detail.messages);
+      await Promise.all(
+        detail.messages
+          .filter((item) => item.sender_id === detail.thread.counterpart_id && !item.is_read)
+          .map((item) => markMessageRead({ messageId: item.id, locale }).catch(() => undefined)),
+      );
+      await loadMessagingThreads();
+    } catch (error) {
+      setDirectThreadMessages([]);
+      setStatus(errorMessage(error));
+    }
+  };
+
+  const sendHelpReply = async () => {
+    if (!selectedHelpThread || !helpReplyDraft.trim()) return;
+    setSendingHelpReply(true);
+    try {
+      await replyToThread({ threadId: selectedHelpThread.id, body: helpReplyDraft.trim(), locale });
+      setHelpReplyDraft("");
+      await openHelpThread(selectedHelpThread);
+      await loadDashboard();
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setSendingHelpReply(false);
+    }
+  };
+
+  const sendDirectReply = async () => {
+    if (!selectedDirectThread || !directReplyDraft.trim()) return;
+    setSendingDirectReply(true);
+    try {
+      await replyToThread({ threadId: selectedDirectThread.id, body: directReplyDraft.trim(), locale });
+      setDirectReplyDraft("");
+      await openDirectThread(selectedDirectThread);
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setSendingDirectReply(false);
+    }
+  };
+
+  const submitHelpRequest = async () => {
+    const body = helpBodyInput.trim();
+    if (!body) return;
+    try {
+      await apiClient.post(
+        "/teacher/assistance/requests",
+        {
+          topic: helpSubjectInput.trim() || t("callFlow.requestTopic"),
+          message: body,
+        },
+        requestConfig,
+      );
+      setHelpBodyInput("");
+      setHelpSubjectInput("");
+      setShowHelpForm(false);
+      await loadDashboard();
+    } catch (error) {
+      setStatus(errorMessage(error));
     }
   };
 
@@ -585,6 +706,7 @@ export function StudentDashboardPageV2() {
     } catch {
       setAssistanceRequests([]);
     }
+    await loadMessagingThreads();
   };
 
   useEffect(() => {
@@ -682,8 +804,16 @@ export function StudentDashboardPageV2() {
       <nav className={cx(surfaceClass, "student-v2-section-tabs p-2 sm:p-3")} aria-label={t("dashboards.studentV2.sectionsLabel")}>
         {([
           { key: "courses", label: t("dashboards.studentV2.sectionCourses"), Icon: SectionCoursesIcon },
-          { key: "tasks", label: t("dashboards.studentV2.sectionTasks"), Icon: SectionTasksIcon },
-          { key: "forum", label: t("dashboards.studentV2.sectionForum"), Icon: SectionForumIcon },
+          {
+            key: "tasks",
+            label: `${t("dashboards.studentV2.sectionTasks")}${helpThreads.some((item) => item.unread_count > 0) ? " •" : ""}`,
+            Icon: SectionTasksIcon,
+          },
+          {
+            key: "forum",
+            label: `${t("dashboards.studentV2.sectionForum")}${directThreads.some((item) => item.unread_count > 0) ? " •" : ""}`,
+            Icon: SectionForumIcon,
+          },
           { key: "progress", label: t("dashboards.studentV2.sectionProgress"), Icon: SectionProgressIcon },
         ] as Array<{ key: StudentSection; label: string; Icon: () => ReturnType<typeof SectionCoursesIcon> }>).map((item) => (
           <button
@@ -986,20 +1116,90 @@ export function StudentDashboardPageV2() {
             </article>
 
             <article className={cx(surfaceClass, "portal-inner-card p-5 sm:p-6")}> 
-              <h3>{t("dashboards.studentV2.taskRequestsTitle")}</h3>
+              <div className="section-title-row">
+                <h3>{t("dashboards.studentV2.taskRequestsTitle")}</h3>
+                <button type="button" className={actionClass("soft")} onClick={() => setShowHelpForm((prev) => !prev)}>
+                  {showHelpForm ? t("common.close") : t("dashboards.pdfCourse.requestHelp")}
+                </button>
+              </div>
+
+              {showHelpForm ? (
+                <div className="stack-list checkpoint-block">
+                  <input
+                    className={inputClass}
+                    value={helpSubjectInput}
+                    onChange={(event) => setHelpSubjectInput(event.target.value)}
+                    placeholder={t("dashboards.course.helpTopic")}
+                  />
+                  <textarea
+                    className={inputClass}
+                    rows={4}
+                    value={helpBodyInput}
+                    onChange={(event) => setHelpBodyInput(event.target.value)}
+                    placeholder={t("dashboards.course.helpMessage", { lesson: t("dashboards.course.lesson") })}
+                  />
+                  <button type="button" className={actionClass()} onClick={() => void submitHelpRequest()} disabled={!helpBodyInput.trim()}>
+                    {t("dashboards.studentV2.send")}
+                  </button>
+                </div>
+              ) : null}
+
               <div className="stack-list checkpoint-block">
-                {assistanceRequests.slice(0, 2).map((request) => (
-                  <article key={request.id} className="notification-item">
-                    <strong>{request.topic}</strong>
-                    <p>{requestStatusLabel(request.status)}</p>
-                    {request.status === "SCHEDULED" && request.meeting_url ? (
-                      <button type="button" className={actionClass()} onClick={() => openMeetingLink(request.meeting_url as string)}>
-                        {t("callFlow.joinCall")}
-                      </button>
-                    ) : null}
+                {helpThreads.map((thread) => (
+                  <article key={thread.id} className="notification-item">
+                    <button type="button" className="request-card" onClick={() => void openHelpThread(thread)}>
+                      <div className="request-head-row">
+                        <strong>{thread.subject || t("callFlow.requestTopic")}</strong>
+                        <span className="status-chip">{thread.unread_count > 0 ? `• ${thread.unread_count}` : t("callFlow.statusCompleted")}</span>
+                      </div>
+                      <p>{thread.last_message_preview || t("dashboards.common.none")}</p>
+                    </button>
                   </article>
                 ))}
-                {assistanceRequests.length === 0 ? <p className="muted">{t("dashboards.common.none")}</p> : null}
+                {helpThreads.length === 0 && assistanceRequests.length > 0 ? (
+                  assistanceRequests.slice(0, 3).map((request) => (
+                    <article key={request.id} className="notification-item">
+                      <strong>{request.topic}</strong>
+                      <p>{requestStatusLabel(request.status)}</p>
+                      {request.status === "SCHEDULED" && request.meeting_url ? (
+                        <button type="button" className={actionClass()} onClick={() => openMeetingLink(request.meeting_url as string)}>
+                          {t("callFlow.joinCall")}
+                        </button>
+                      ) : null}
+                    </article>
+                  ))
+                ) : null}
+                {helpThreads.length === 0 && assistanceRequests.length === 0 ? <p className="muted">{t("dashboards.common.none")}</p> : null}
+
+                {selectedHelpThread ? (
+                  <article className="card portal-inner-card p-4">
+                    <h4>{selectedHelpThread.subject || t("callFlow.requestTopic")}</h4>
+                    <div className="stack-list checkpoint-block">
+                      {helpThreadMessages.map((message) => (
+                        <article key={message.id} className="notification-item">
+                          <p>{message.body}</p>
+                        </article>
+                      ))}
+                    </div>
+                    <div className="inline-actions checkpoint-block">
+                      <textarea
+                        className={inputClass}
+                        rows={3}
+                        value={helpReplyDraft}
+                        onChange={(event) => setHelpReplyDraft(event.target.value)}
+                        placeholder={t("dashboards.forum.replyPlaceholder")}
+                      />
+                      <button
+                        type="button"
+                        className={actionClass()}
+                        onClick={() => void sendHelpReply()}
+                        disabled={sendingHelpReply || !helpReplyDraft.trim()}
+                      >
+                        {sendingHelpReply ? t("login.pleaseWait") : t("dashboards.forum.replyAction")}
+                      </button>
+                    </div>
+                  </article>
+                ) : null}
               </div>
             </article>
           </section>
@@ -1064,20 +1264,69 @@ export function StudentDashboardPageV2() {
                   </h2>
                   <p className="muted">{t("dashboards.studentV2.forumHubSubtitle")}</p>
                 </div>
-                <Link className={actionClass()} to={`${prefix}/forum`}>{t("dashboards.studentV2.openForum")}</Link>
               </div>
 
-              <div className="stack-list checkpoint-block">
-                {forumHighlights.map((item) => (
-                  <article className="notification-item" key={item.id}>
-                    <div className="request-head-row">
-                      <strong>{item.title}</strong>
-                      <span className="status-chip">{item.tag}</span>
-                    </div>
-                    <p>{item.body}</p>
-                  </article>
-                ))}
-              </div>
+              {forumMode === "community" ? (
+                <>
+                  <div className="stack-list checkpoint-block">
+                    {forumHighlights.map((item) => (
+                      <article className="notification-item" key={item.id}>
+                        <div className="request-head-row">
+                          <strong>{item.title}</strong>
+                          <span className="status-chip">{item.tag}</span>
+                        </div>
+                        <p>{item.body}</p>
+                      </article>
+                    ))}
+                  </div>
+                  <Link className={actionClass()} to={`${prefix}/forum`}>{t("dashboards.studentV2.openForum")}</Link>
+                </>
+              ) : (
+                <div className="stack-list checkpoint-block">
+                  {directThreads.map((thread) => (
+                    <article key={thread.id} className="notification-item">
+                      <button type="button" className="request-card" onClick={() => void openDirectThread(thread)}>
+                        <div className="request-head-row">
+                          <strong>{thread.counterpart_label}</strong>
+                          <span className="status-chip">{thread.unread_count > 0 ? `• ${thread.unread_count}` : ""}</span>
+                        </div>
+                        <p>{thread.last_message_preview || t("dashboards.common.none")}</p>
+                      </button>
+                    </article>
+                  ))}
+                  {directThreads.length === 0 ? <p className="muted">{t("dashboards.common.none")}</p> : null}
+
+                  {selectedDirectThread ? (
+                    <article className="card portal-inner-card p-4">
+                      <h4>{selectedDirectThread.counterpart_label}</h4>
+                      <div className="stack-list checkpoint-block">
+                        {directThreadMessages.map((message) => (
+                          <article key={message.id} className="notification-item">
+                            <p>{message.body}</p>
+                          </article>
+                        ))}
+                      </div>
+                      <div className="inline-actions checkpoint-block">
+                        <textarea
+                          className={inputClass}
+                          rows={3}
+                          value={directReplyDraft}
+                          onChange={(event) => setDirectReplyDraft(event.target.value)}
+                          placeholder={t("dashboards.forum.replyPlaceholder")}
+                        />
+                        <button
+                          type="button"
+                          className={actionClass()}
+                          onClick={() => void sendDirectReply()}
+                          disabled={sendingDirectReply || !directReplyDraft.trim()}
+                        >
+                          {sendingDirectReply ? t("login.pleaseWait") : t("dashboards.forum.replyAction")}
+                        </button>
+                      </div>
+                    </article>
+                  ) : null}
+                </div>
+              )}
             </article>
 
             <article className={cx(surfaceClass, "portal-inner-card p-5 sm:p-6")}> 

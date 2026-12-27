@@ -1,5 +1,7 @@
 # LearnAble Database ER Diagram
 
+This diagram is aligned with the current SQLAlchemy model set in `backend/app/db/models`.
+
 ```mermaid
 erDiagram
   users {
@@ -7,6 +9,7 @@ erDiagram
     string email UK
     string password_hash
     enum user_role role
+    string reading_lab_link_id UK
     timestamptz created_at
     timestamptz updated_at
   }
@@ -32,7 +35,6 @@ erDiagram
   point_transactions {
     uuid id PK
     uuid user_id FK
-    enum point_transaction_type type
     int points_delta
     string reason
     jsonb metadata
@@ -52,10 +54,8 @@ erDiagram
     uuid id PK
     uuid user_id FK
     string type
-    string title
-    string body
-    jsonb metadata
     bool is_read
+    jsonb metadata
     timestamptz created_at
   }
 
@@ -63,23 +63,16 @@ erDiagram
     uuid id PK
     string title_ar
     string title_en
-    string difficulty
     int reward_points
     int reward_xp
     bool is_active
-    timestamptz created_at
   }
 
   quiz_questions {
     uuid id PK
     uuid quiz_id FK
-    string prompt_ar
-    string prompt_en
     jsonb options
     string correct_option
-    string explanation_ar
-    string explanation_en
-    timestamptz created_at
   }
 
   quiz_attempts {
@@ -87,27 +80,17 @@ erDiagram
     uuid user_id FK
     uuid quiz_id FK
     int score
-    int total_questions
     int earned_points
     int earned_xp
     jsonb answers
-    timestamptz started_at
-    timestamptz completed_at
   }
 
   books {
     uuid id PK
     string title_ar
     string title_en
-    string author_ar
-    string author_en
-    string summary_ar
-    string summary_en
-    string cover_image_url
-    string reader_url
     int points_cost
     bool is_active
-    timestamptz created_at
   }
 
   digital_purchases {
@@ -115,7 +98,6 @@ erDiagram
     uuid user_id FK
     uuid book_id FK
     int points_spent
-    timestamptz created_at
   }
 
   student_screenings {
@@ -125,40 +107,80 @@ erDiagram
     int reading_score
     int memory_score
     string support_level
-    jsonb indicators
-    timestamptz created_at
   }
 
   lessons {
     uuid id PK
     string title_ar
     string title_en
-    string body_ar
-    string body_en
-    string difficulty
     bool is_active
-    timestamptz created_at
   }
 
   lesson_flashcards {
     uuid id PK
     uuid lesson_id FK
-    string front_ar
-    string front_en
-    string back_ar
-    string back_en
-    timestamptz created_at
   }
 
   lesson_reading_games {
     uuid id PK
     uuid lesson_id FK
-    string name_ar
-    string name_en
-    string objective_ar
-    string objective_en
-    jsonb words
-    timestamptz created_at
+  }
+
+  student_course_completions {
+    uuid id PK
+    uuid user_id FK
+    uuid lesson_id FK
+  }
+
+  courses {
+    uuid id PK
+    uuid teacher_user_id FK
+    string title
+    string language
+    bool is_published
+    jsonb structure_json
+  }
+
+  section_progress {
+    uuid id PK
+    uuid student_user_id FK
+    uuid course_id FK
+    string section_id
+  }
+
+  course_last_visited {
+    uuid id PK
+    uuid student_user_id FK
+    uuid course_id FK
+    string section_id
+  }
+
+  course_quiz_attempts {
+    uuid id PK
+    uuid student_user_id FK
+    uuid course_id FK
+    int score
+    int total
+  }
+
+  classrooms {
+    uuid id PK
+    uuid tutor_user_id FK
+    string name
+    string invite_code UK
+    bool is_archived
+  }
+
+  classroom_enrollments {
+    uuid id PK
+    uuid classroom_id FK
+    uuid student_user_id FK
+  }
+
+  classroom_courses {
+    uuid id PK
+    uuid classroom_id FK
+    uuid course_id FK
   }
 
   teacher_presence {
@@ -173,13 +195,9 @@ erDiagram
     uuid tutor_user_id FK
     uuid lesson_id FK
     string topic
-    string message
-    timestamptz preferred_at
     enum assistance_request_status status
     timestamptz scheduled_at
     string meeting_url
-    timestamptz created_at
-    timestamptz updated_at
   }
 
   student_feedback_prompts {
@@ -187,11 +205,7 @@ erDiagram
     uuid student_user_id FK
     enum feedback_source_type source_type
     uuid source_id
-    string prompt_ar
-    string prompt_en
-    string response_text
     bool is_answered
-    timestamptz created_at
   }
 
   teacher_questionnaires {
@@ -200,9 +214,6 @@ erDiagram
     uuid tutor_user_id FK
     int attention_score
     int engagement_score
-    string notes
-    int cadence_days
-    timestamptz submitted_at
   }
 
   psychologist_support_confirmations {
@@ -210,8 +221,37 @@ erDiagram
     uuid student_user_id FK, UK
     uuid psychologist_user_id FK
     string support_level
-    string notes
-    timestamptz confirmed_at
+  }
+
+  reading_support_profiles {
+    uuid id PK
+    uuid student_user_id FK
+    uuid tutor_user_id FK
+    jsonb profile_json
+  }
+
+  reading_lab_sessions {
+    uuid id PK
+    uuid student_user_id FK
+    uuid tutor_user_id FK
+    string status
+    jsonb activity_json
+  }
+
+  spelling_activities {
+    uuid id PK
+    string title_ar
+    string title_en
+    bool is_active
+  }
+
+  spelling_sessions {
+    uuid id PK
+    uuid user_id FK
+    uuid activity_id FK
+    int score
+    int earned_points
+    int earned_xp
   }
 
   forum_spaces {
@@ -219,10 +259,7 @@ erDiagram
     string slug UK
     string name_ar
     string name_en
-    string description_ar
-    string description_en
     bool is_active
-    timestamptz created_at
   }
 
   forum_posts {
@@ -232,11 +269,6 @@ erDiagram
     string title
     string content
     enum forum_post_status status
-    bool is_locked
-    int upvotes
-    int downvotes
-    timestamptz created_at
-    timestamptz updated_at
   }
 
   forum_comments {
@@ -245,10 +277,6 @@ erDiagram
     uuid author_user_id FK
     string content
     enum forum_comment_status status
-    int upvotes
-    int downvotes
-    timestamptz created_at
-    timestamptz updated_at
   }
 
   forum_votes {
@@ -257,8 +285,6 @@ erDiagram
     enum forum_target_type target_type
     uuid target_id
     int value
-    timestamptz created_at
-    timestamptz updated_at
   }
 
   forum_reports {
@@ -266,12 +292,8 @@ erDiagram
     enum forum_report_target_type target_type
     uuid target_id
     uuid reporter_user_id FK
-    string reason
-    enum forum_report_status status
     uuid reviewed_by_user_id FK
-    string review_notes
-    timestamptz reviewed_at
-    timestamptz created_at
+    enum forum_report_status status
   }
 
   users ||--o{ student_parent_links : student
@@ -294,6 +316,22 @@ erDiagram
   users ||--o| student_screenings : screening
   lessons ||--o{ lesson_flashcards : flashcards
   lessons ||--o{ lesson_reading_games : reading_games
+  users ||--o{ student_course_completions : course_completions
+  lessons ||--o{ student_course_completions : lesson_completions
+
+  users ||--o{ courses : teacher_courses
+  users ||--o{ section_progress : student_progress
+  courses ||--o{ section_progress : course_progress
+  users ||--o{ course_last_visited : last_visited
+  courses ||--o{ course_last_visited : visit_course
+  users ||--o{ course_quiz_attempts : course_attempts
+  courses ||--o{ course_quiz_attempts : attempts
+
+  users ||--o{ classrooms : teacher_classrooms
+  classrooms ||--o{ classroom_enrollments : enrollments
+  users ||--o{ classroom_enrollments : student_enrollments
+  classrooms ||--o{ classroom_courses : assigned_courses
+  courses ||--o{ classroom_courses : classroom_links
 
   users ||--|| teacher_presence : presence
   users ||--o{ teacher_assistance_requests : student_requests
@@ -306,16 +344,24 @@ erDiagram
   users ||--o| psychologist_support_confirmations : student_confirmation
   users ||--o{ psychologist_support_confirmations : psychologist_author
 
+  users ||--o{ reading_support_profiles : reading_student
+  users ||--o{ reading_support_profiles : reading_tutor
+  users ||--o{ reading_lab_sessions : reading_session_student
+  users ||--o{ reading_lab_sessions : reading_session_tutor
+
+  users ||--o{ spelling_sessions : spelling_user
+  spelling_activities ||--o{ spelling_sessions : activity_sessions
+
   forum_spaces ||--o{ forum_posts : posts
   users ||--o{ forum_posts : author
   forum_posts ||--o{ forum_comments : comments
-  users ||--o{ forum_comments : author
+  users ||--o{ forum_comments : comment_author
   users ||--o{ forum_votes : voter
   users ||--o{ forum_reports : reporter
   users ||--o{ forum_reports : reviewer
 ```
 
 Notes:
-- `student_feedback_prompts.source_id` is polymorphic (not an FK), keyed by `source_type`.
-- `forum_votes.target_id` and `forum_reports.target_id` are polymorphic (POST/COMMENT), not direct FKs.
-- Enum names align with Alembic migrations in backend/alembic/versions.
+- `student_feedback_prompts.source_id` is polymorphic (not a direct FK), keyed by `source_type`.
+- `forum_votes.target_id` and `forum_reports.target_id` are polymorphic (post/comment).
+- This file is a structural overview; exact constraints/indexes live in Alembic migration files.

@@ -28,6 +28,9 @@ class LessonSummary(BaseModel):
 
 class LessonListResponse(BaseModel):
     items: list[LessonSummary] = []
+    screening_pending: bool = False
+    screening_message_code: str | None = None
+    screening_message: str | None = None
 
 
 class LessonDetailResponse(BaseModel):
@@ -35,6 +38,9 @@ class LessonDetailResponse(BaseModel):
     title: str
     body: str
     difficulty: str
+    screening_pending: bool = False
+    screening_message_code: str | None = None
+    screening_message: str | None = None
 
 
 class CourseCompletionResponse(BaseModel):

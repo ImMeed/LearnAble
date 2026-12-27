@@ -1,263 +1,211 @@
 # PRD: Sustained Attention Score (Behavioral Engagement Index)
-### LearnAble Platform — MVP Feature
 
-**Version:** 1.1  
-**Status:** Ready for Development  
-**Scope:** MVP — Real-time only, no persistence, no auth dependency, role selected client-side  
+**Product:** LearnAble call experience  
+**Version:** 2.0  
+**Status:** Partially implemented (feature-flagged)  
+**Last updated:** 2026-04-17
 
----
+## 1. Problem
 
-## Table of Contents
+During live tutoring calls, teachers need a low-friction signal that indicates whether a student is staying visually engaged.
 
-1. [Overview](#1-overview)
-2. [User Stories](#2-user-stories)
-3. [System Architecture](#3-system-architecture)
-4. [Detailed Technical Design](#4-detailed-technical-design)
-5. [Data Flow](#5-data-flow)
-6. [Backend Design](#6-backend-design)
-7. [UI/UX Requirements](#7-uiux-requirements)
-8. [Privacy & Ethics](#8-privacy--ethics)
-9. [Implementation Roadmap](#9-implementation-roadmap)
-10. [Future Improvements](#10-future-improvements)
+## 2. Current Scope (What Exists in Code)
 
----
+### Implemented
 
-## 1. Overview
+- Frontend feature domain under `frontend/src/features/attention`.
+- Signal extraction utilities from MediaPipe Face Mesh landmarks.
+- Attention score computation pipeline with weighted scoring and EMA smoothing.
+- Blink detector utility.
+- Receiver hook for teacher-side timeline, stale detection, and distraction thresholding.
+- Call signaling message type support: `attention_metrics`.
+- Call page integration behind `ATTENTION_CALL_ENABLED` feature flag.
+- Consent indicator label on the student local tile when attention tracking is active.
+- Unit tests for extraction/scoring/receiver hooks.
 
-### Problem Definition
+### Integrated architecture
 
-Students with ADHD and dyslexia struggle to maintain sustained visual attention during online learning sessions. Teachers conducting 1-on-1 video calls currently have no objective signal to know whether a student aged 6–15 is cognitively engaged or has drifted — they rely entirely on subjective observation while simultaneously teaching.
+- Student side: computes attention metrics from local camera stream.
+- Transport: metrics are sent over existing call WebSocket signaling.
+- Teacher side: receives metrics and renders attention widget states/timeline.
+- Persistence: none. Data is in-memory and resets on call end.
 
-This leads to missed distraction windows, inconsistent session quality, and no actionable feedback loop for the teacher in the moment.
+### Not implemented as persisted platform feature
 
-### Why This Feature Matters for ADHD/Dyslexia
+- No backend storage for attention sessions.
+- No parent/psychologist historical reporting.
+- No cross-session analytics endpoint.
 
-- **ADHD** is characterised by difficulty sustaining attention, impulse-driven gaze shifts, and high fidget/movement rates. Head movement frequency and gaze instability are observable proxies for these behaviours.
-- **Dyslexia** often co-occurs with visual attention deficits. Students may appear to look at the screen while their visual attention has shifted internally. Eye openness and blink rate changes signal cognitive fatigue during reading-heavy tasks.
-- A lightweight, real-time indicator gives teachers a low-intrusion tool to adapt pacing, re-engage the student, or note patterns — without stopping the lesson.
+## 3. Product Rules
 
-### What This Feature Does NOT Do
+- No diagnosis output.
+- No emotion classification output.
+- No raw video/frame persistence.
+- Metrics are used as learning support cues only.
 
-- ❌ No emotion detection (no anxiety, stress, or mood inference)
-- ❌ No raw video recording or storage
-- ❌ No clinical diagnosis or psychological assessment
-- ❌ No data persisted after the call ends (MVP scope)
+## 4. Technical Contract
 
----
+### Message envelope
 
-## 2. User Stories
-
-### Teacher
-
-> *"As a teacher, I want to see a live attention indicator overlaid on the student's video tile so that I can immediately notice when the student has lost focus and re-engage them without interrupting the lesson flow."*
-
-> *"As a teacher, I want a color-coded status (green / yellow / red) with a percentage score so that I can understand attention quality at a glance without reading detailed data."*
-
-> *"As a teacher, I want a subtle popup alert when the student has been distracted for too long so that I don't have to constantly watch the indicator — I can focus on teaching."*
-
-> *"As a teacher, I want to scroll to a second panel during the call that shows a live attention timeline graph so that I can see whether attention is improving or declining over the session."*
-
-### Parent *(future scope — no UI in MVP)*
-
-> *"As a parent, I want to eventually receive a session summary so that I understand how my child engaged during the lesson."*
-
-### Psychologist *(future scope — no UI in MVP)*
-
-> *"As a psychologist, I want access to longitudinal attention trend data so that I can correlate session engagement with clinical observations."*
-
----
-
-## 3. System Architecture
-
-### High-Level Overview
-
-```
-┌─────────────────────────────────┐        ┌──────────────────────────────────┐
-│         STUDENT BROWSER         │        │         TEACHER BROWSER          │
-│                                 │        │                                  │
-│  Camera → MediaPipe Face Mesh   │        │  Receives WebRTC video stream    │
-│  (every 3–5 seconds)            │        │                                  │
-│                                 │        │  Receives metrics JSON via        │
-│  Computes:                      │──WS──▶ │  existing WebSocket              │
-│  - face_presence                │        │                                  │
-│  - head_pose (yaw/pitch)        │        │  Renders:                        │
-│  - gaze_direction               │        │  - Overlay on student video tile │
-│  - eye_openness                 │        │  - Color indicator + % score     │
-│  - blink_rate                   │        │  - Live timeline graph (panel 2) │
-│  - attention_score              │        │  - Distraction popup alert       │
-│                                 │        │                                  │
-│  Sends: { metrics JSON }        │        │  No processing — display only    │
-└─────────────────────────────────┘        └──────────────────────────────────┘
-                                                         │
-                                               No backend calls (MVP)
-                                               All state is in-memory
-                                               Gone when call ends
-```
-
-### Role Resolution (No Auth)
-
-Since there is no authentication system, roles are selected manually before the call starts via a **Role Picker screen**. This is the only mechanism distinguishing a teacher from a student in MVP.
-
-**Flow:**
-```
-User opens /call/:roomId
-        │
-        ▼
-┌───────────────────────┐
-│   Who are you?        │
-│                       │
-│  [ 🧑‍🏫 Teacher ]       │
-│  [ 🧒  Student ]       │
-└───────────────────────┘
-        │
-        ▼
-Role stored in React local state (never sent to backend)
-        │
-   ┌────┴────┐
-Teacher    Student
-   │           │
-Renders     Runs
-attention   MediaPipe
-UI only     + sends metrics
-```
-
-**Rules:**
-- Role is free to pick — no PIN, no validation (dev MVP scope)
-- Role is scoped to the browser tab only — lost on refresh
-- If two users both pick "Teacher", neither runs MediaPipe — no metrics flow (acceptable for MVP)
-- If two users both pick "Student", both run MediaPipe but neither sees the UI — acceptable edge case for MVP
-
-**New component:** `RolePickerScreen.tsx` — shown before the call starts, after room is joined.
-
----
-
-### Component Responsibilities
-
-| Component | Responsibility |
-|---|---|
-| `RolePickerScreen.tsx` | Shown before call UI — user selects Teacher or Student, sets role in local state |
-| `StudentAttentionProcessor.ts` | Runs MediaPipe, extracts signals, computes score, emits via WebSocket |
-| `useAttentionProcessor` hook | Manages frame sampling loop, MediaPipe lifecycle |
-| `useAttentionReceiver` hook | Teacher side — receives and buffers incoming metrics |
-| `AttentionOverlay.tsx` | Renders the indicator overlay on the student video tile |
-| `AttentionPanel.tsx` | Advanced panel 2 — live timeline graph |
-| Existing WebSocket | Carries metrics JSON messages alongside existing signaling |
-
----
-
-## 4. Detailed Technical Design
-
-### 4.1 Frame Capture
-
-**Where:** Student's browser only. No frames leave the device.
-
-**How:**
-
-```typescript
-// Draw current video frame onto an offscreen canvas
-const canvas = document.createElement('canvas');
-canvas.width = 320;   // downsample for performance
-canvas.height = 240;
-const ctx = canvas.getContext('2d')!;
-
-// Called every 3–5 seconds via setInterval
-function captureFrame(videoElement: HTMLVideoElement) {
-  ctx.drawImage(videoElement, 0, 0, 320, 240);
-  return canvas; // pass to MediaPipe
+```ts
+{
+  type: "attention_metrics",
+  payload: {
+    score: number,
+    label: "high" | "moderate" | "low",
+    distraction: boolean,
+    signals: {
+      facePresent: boolean,
+      headYaw: number,
+      headPitch: number,
+      eyeOpennessRatio: number,
+      irisDeviation: number,
+      blinkRate: number
+    },
+    timestamp: number
+  }
 }
 ```
 
-**Why 320×240:** MediaPipe Face Mesh works well at low resolution. Higher resolution wastes CPU with no accuracy benefit for this use case.
+### Scoring model (implemented)
 
-**Sampling rate:** Every **4 seconds** (balanced between 3 and 5 — smooth enough for a live indicator, light enough for a 6-year-old's tablet).
+- Weights:
+  - Face presence: 0.35
+  - Head orientation: 0.35
+  - Eye openness: 0.20
+  - Iris direction: 0.10
+- Label mapping:
+  - `>= 70`: high
+  - `40..69`: moderate
+  - `< 40`: low
+- Smoothing:
+  - `smoothed(t) = 0.7 * smoothed(t-1) + 0.3 * raw(t)`
 
----
+## 5. UX Behavior
 
-### 4.2 Computer Vision Processing — MediaPipe Face Mesh
+- Teacher receives live score/label and timeline when the flag is enabled.
+- Receiver marks stale state after 15 seconds of silence.
+- Distraction state is raised after at least two consecutive low readings.
+- Widget state resets when call ends.
 
-**Library:** `@mediapipe/face_mesh` + `@mediapipe/camera_utils`
+## 6. Dependencies and Flags
 
-```bash
-npm install @mediapipe/face_mesh @mediapipe/camera_utils
+- Frontend package dependencies:
+  - `@mediapipe/face_mesh`
+  - `@mediapipe/camera_utils`
+  - `recharts`
+- Feature flag:
+  - `ATTENTION_CALL_ENABLED=true|false`
+
+## 7. Next Product Steps
+
+1. Harden browser/device fallback behavior (camera denied, model load failure, low-performance mode).
+2. Expand end-to-end tests for signaling transport in full call sessions.
+3. Define optional privacy-reviewed persistence model for supervised reporting (future scope).
+# PRD: Sustained Attention Score (Behavioral Engagement Index)
+
+**Product:** LearnAble call experience  
+**Version:** 2.0  
+**Status:** Partially implemented (feature-flagged)  
+**Last updated:** 2026-04-17
+
+## 1. Problem
+
+During live tutoring calls, teachers need a low-friction signal that indicates whether a student is staying visually engaged.
+
+## 2. Current Scope (What Exists in Code)
+
+### Implemented
+
+- Frontend feature domain under `frontend/src/features/attention`.
+- Signal extraction utilities from MediaPipe Face Mesh landmarks.
+- Attention score computation pipeline with weighted scoring and EMA smoothing.
+- Blink detector utility.
+- Receiver hook for teacher-side timeline, stale detection, and distraction thresholding.
+- Call signaling message type support: `attention_metrics`.
+- Call page integration behind `ATTENTION_CALL_ENABLED` feature flag.
+- Consent indicator label on the student local tile when attention tracking is active.
+- Unit tests for extraction/scoring/receiver hooks.
+
+### Integrated architecture
+
+- Student side: computes attention metrics from local camera stream.
+- Transport: metrics are sent over existing call WebSocket signaling.
+- Teacher side: receives metrics and renders attention widget states/timeline.
+- Persistence: none. Data is in-memory and resets on call end.
+
+### Not implemented as persisted platform feature
+
+- No backend storage for attention sessions.
+- No parent/psychologist historical reporting.
+- No cross-session analytics endpoint.
+
+## 3. Product Rules
+
+- No diagnosis output.
+- No emotion classification output.
+- No raw video/frame persistence.
+- Metrics are used as learning support cues only.
+
+## 4. Technical Contract
+
+### Message envelope
+
+```ts
+{
+  type: "attention_metrics",
+  payload: {
+    score: number,
+    label: "high" | "moderate" | "low",
+    distraction: boolean,
+    signals: {
+      facePresent: boolean,
+      headYaw: number,
+      headPitch: number,
+      eyeOpennessRatio: number,
+      irisDeviation: number,
+      blinkRate: number
+    },
+    timestamp: number
+  }
+}
 ```
 
-**Model used:** `FaceMesh` with **iris refinement enabled** (`refineLandmarks: true`)  
-This gives 478 landmarks (468 face + 10 iris landmarks per eye).
+### Scoring model (implemented)
 
-**Initialisation (run once on call start):**
+- Weights:
+  - Face presence: 0.35
+  - Head orientation: 0.35
+  - Eye openness: 0.20
+  - Iris direction: 0.10
+- Label mapping:
+  - `>= 70`: high
+  - `40..69`: moderate
+  - `< 40`: low
+- Smoothing:
+  - `smoothed(t) = 0.7 * smoothed(t-1) + 0.3 * raw(t)`
 
-```typescript
-import { FaceMesh } from '@mediapipe/face_mesh';
+## 5. UX Behavior
 
-const faceMesh = new FaceMesh({
-  locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
-});
+- Teacher receives live score/label and timeline when the flag is enabled.
+- Receiver marks stale state after 15 seconds of silence.
+- Distraction state is raised after at least two consecutive low readings.
+- Widget state resets when call ends.
 
-faceMesh.setOptions({
-  maxNumFaces: 1,
-  refineLandmarks: true,   // enables iris tracking
-  minDetectionConfidence: 0.5,
-  minTrackingConfidence: 0.5,
-});
+## 6. Dependencies and Flags
 
-faceMesh.onResults(handleResults);
-```
+- Frontend package dependencies:
+  - `@mediapipe/face_mesh`
+  - `@mediapipe/camera_utils`
+  - `recharts`
+- Feature flag:
+  - `ATTENTION_CALL_ENABLED=true|false`
 
-**Key landmark indices used:**
+## 7. Next Product Steps
 
-| Signal | Landmarks |
-|---|---|
-| Face presence | Any result returned (boolean) |
-| Head yaw (left/right turn) | Nose tip (1), left ear (234), right ear (454) |
-| Head pitch (up/down tilt) | Nose tip (1), chin (152), forehead (10) |
-| Eye openness (left) | Upper lid (159), lower lid (145) |
-| Eye openness (right) | Upper lid (386), lower lid (374) |
-| Iris position (left) | Iris center (468), eye corners (133, 33) |
-| Iris position (right) | Iris center (473), eye corners (362, 263) |
-
----
-
-### 4.3 Feature Extraction
-
-All features are computed per frame, then smoothed over a rolling window.
-
-#### `face_presence` — Boolean
-
-```
-face_presence = true if FaceMesh returns at least 1 result, else false
-```
-
-#### `head_yaw` — Degrees, left/right rotation
-
-Estimated from the horizontal asymmetry between nose tip and ear landmarks.  
-Threshold: `|yaw| > 25°` = looking away horizontally.
-
-#### `head_pitch` — Degrees, up/down tilt
-
-Estimated from vertical ratio of nose-to-chin vs nose-to-forehead distance.  
-Threshold: `pitch < -20°` = looking down (at desk/phone).
-
-#### `eye_openness_ratio` — Float 0.0–1.0
-
-```
-eye_openness = vertical_eye_distance / horizontal_eye_width
-```
-
-Averaged across both eyes. Values below **0.15** indicate closed or nearly-closed eyes.
-
-#### `blink_rate` — Blinks per minute
-
-Track transitions: `eye_openness < 0.10` for < 400ms = one blink.  
-Normal rate: 12–20 bpm. Rate > 30 bpm = fatigue signal.
-
-#### `iris_deviation` — Float 0.0–1.0
-
-```
-iris_deviation = |iris_center_x - eye_center_x| / eye_width
-```
-
-0.0 = looking straight ahead. > 0.35 = gaze shifted significantly left or right.  
-Only used as a **supporting signal**, not primary — degrades with glasses and poor lighting.
+1. Harden browser/device fallback behavior (camera denied, model load failure, low-performance mode).
+2. Expand end-to-end tests for signaling transport in full call sessions.
+3. Define optional privacy-reviewed persistence model for supervised reporting (future scope).
 
 ---
 
